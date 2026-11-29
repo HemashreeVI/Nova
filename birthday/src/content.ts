@@ -30,5 +30,5 @@ export const LETTER = [
   'There’s always someone wishing the best for you. And if you ever really need help, that person is still here. No strings, no pressure.',
   'And I really hope you get placed in a great company with a really good package. You’ve worked hard for it, and you deserve it.',
   'May Allah bless you with good health, peace of mind, a great placement and lots of success this year. Ameen.',
-  'Keep building. Keep shipping. And today, treat yourself to a Bounty. Okay, maybe three. You’ve earned them.',
+  'Keep building. Keep shipping. And today, treat yourself to a Bounty and a Kat Kat Tat. Okay, maybe three of each. You’ve earned them.',
 ];
