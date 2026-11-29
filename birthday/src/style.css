@@ -628,3 +628,10 @@ body { background: #03050c; }
 .seal { width: 56px; height: 56px; margin: -28px 0 0 -28px; }
 .hero-sub { color: #f1e6d2; } .wish-list li { background: rgba(255, 240, 220, 0.05); border-color: rgba(217, 181, 106, 0.2); }
 .cake { width: min(290px, 68vw); margin-top: 24px; }
+
+/* real lantern + plane */
+.l-img { width: 130px; height: auto; display: block; filter: drop-shadow(0 0 30px rgba(255, 140, 40, 0.55)) drop-shadow(0 0 80px rgba(255, 110, 30, 0.3)); animation: lanternFlicker 3s ease-in-out infinite; pointer-events: none; user-select: none; }
+@keyframes lanternFlicker { 50% { filter: drop-shadow(0 0 36px rgba(255, 150, 50, 0.7)) drop-shadow(0 0 90px rgba(255, 120, 30, 0.35)) brightness(1.06); } }
+.l-string { height: 18px; }
+.mini-lantern { background: url('/lantern.webp') center / contain no-repeat; box-shadow: none; border-radius: 0; filter: drop-shadow(0 0 12px rgba(255, 140, 40, 0.6)); }
+.plane img { display: block; filter: drop-shadow(0 8px 10px rgba(0, 0, 0, 0.45)); }

@@ -731,12 +731,7 @@ function wishPop(x: number, y: number) {
 setTimeout(spawnStar, 2500);
 
 /* ---------- Paper plane ending ---------- */
-const PLANE_SVG = `<svg viewBox="0 0 64 40" width="84" height="52" aria-hidden="true">
-  <path d="M2 20 L62 2 L30 24 Z" fill="#fffaf0"/>
-  <path d="M30 24 L62 2 L40 38 Z" fill="#e9dcc3"/>
-  <path d="M30 24 L34 31 L40 38 Z" fill="#cdbd9e"/>
-  <path d="M2 20 L30 24 L62 2" fill="none" stroke="#b9a882" stroke-width="0.8"/>
-</svg>`;
+const PLANE_SVG = `<img src="${import.meta.env.BASE_URL}plane.webp" width="110" alt="" />`;
 $('#fold').addEventListener('click', async () => {
   const letter = $('#letter');
   const btn = $('#fold');
@@ -791,7 +786,7 @@ function flyPlane(sx: number, sy: number) {
       const x = bez(e, 0);
       const y = bez(e, 1);
       const ang = Math.atan2(y - last[1], x - last[0]);
-      p.style.transform = `translate(${x - 42}px, ${y - 26}px) rotate(${ang}rad) scale(${0.6 + 0.6 * Math.min(1, k * 3)})`;
+      p.style.transform = `translate(${x - 55}px, ${y - 24}px) rotate(${ang}rad) scale(${0.6 + 0.6 * Math.min(1, k * 3)})`;
       if (k > 0.05) fx.trail(x, y);
       last = [x, y];
       if (k < 1) requestAnimationFrame(step);

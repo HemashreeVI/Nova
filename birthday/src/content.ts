@@ -20,6 +20,7 @@ export const LETTER = [
   'No need to reply to this. I just wanted you to know someone out here is cheering for you, and for Symmet too.',
   'And don’t worry. I’m not asking you to talk again or go back to how things were. I won’t start anything or bother you. I just want you to know that I still wish you the best.',
   'I’m sorry for the things I did that hurt you.',
+  'And honestly, you’re doing a really good job so far. Symmet, the hackathons, all the things you keep building. I’m a big fan of your work.',
   'I know you think a lot. Late at night, around 2am, there’s a lot going on in your head. Plans, thoughts, maybe some regrets. You don’t say it out loud, and you’re good at hiding it. But sometimes your face says it anyway.',
   'So just remember this. You don’t have to be tough and strong all the time. It’s okay to feel things. It’s okay to get emotional and talk to someone about it.',
   'Don’t hide what you feel just to make sure everyone else is okay. Take care of yourself first. You matter too.',
