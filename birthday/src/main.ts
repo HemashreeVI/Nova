@@ -192,7 +192,7 @@ let lastWeb = 0;
 document.addEventListener('pointerdown', (e) => {
   if (!started) return;
   const t = e.target as HTMLElement;
-  if (t.closest('button, .balloon, .letter, .scratch, .blast-wrap, .portrait, a')) return;
+  if (t.closest('button, .balloon, .letter, .scratch, .blast-wrap, .portrait, .lantern, a')) return;
   const now = performance.now();
   if (now - lastWeb < 120) return;
   lastWeb = now;
@@ -214,11 +214,16 @@ document.querySelectorAll('.reveal').forEach((el) => revealObs.observe(el));
 
 /* ---------- 3. Cake ---------- */
 const candleWrap = $('#candles');
-const CANDLES = 5;
+// Candle spots on the top of the cake, as % of the cake image (left, bottom-edge top)
+const SPOTS: [number, number][] = [[27, 26.2], [37.5, 27.4], [62.5, 27.4], [73, 26.2], [50, 28]];
+const CANDLES = SPOTS.length;
 let litCount = CANDLES;
 for (let i = 0; i < CANDLES; i++) {
   const c = document.createElement('button');
   c.className = 'candle';
+  c.style.left = SPOTS[i][0] + '%';
+  c.style.top = SPOTS[i][1] + '%';
+  c.style.setProperty('--d', `${-i * 0.37}s`);
   c.setAttribute('aria-label', `Blow out candle ${i + 1}`);
   c.innerHTML = '<span class="flame"></span>';
   c.addEventListener('click', () => blow(c));
@@ -232,6 +237,7 @@ function blow(c: HTMLElement) {
   c.appendChild(smoke);
   sfx(() => music.blip(300, 0.25, 'sine', 0.2));
   litCount--;
+  $('#cake-glow').style.opacity = String(litCount / CANDLES);
   if (litCount === 0) cakeDone();
 }
 function cakeDone() {
@@ -338,7 +344,6 @@ const dayMs = 86400000;
 const startOfToday = new Date(now.getFullYear(), now.getMonth(), now.getDate());
 const diffDays = Math.round((+nearest - +startOfToday) / dayMs);
 $('#big-age').textContent = String(AGE);
-$('#topper').textContent = String(AGE);
 $('#lvl').textContent = `Level ${AGE} unlocked`;
 $('.scratch-big').textContent = String(AGE);
 $('#who-age').textContent = String(AGE);
@@ -581,8 +586,9 @@ async function typeLetter() {
   sign.textContent = `— ${SIGNED}`;
   sign.classList.add('show');
   await sleep(600);
-  $('#end-btns').classList.add('show');
-  fx.show(8);
+  fx.show(6);
+  await sleep(700);
+  $('#fold').classList.add('show');
 }
 
 $('#sky').addEventListener('click', () => {
@@ -627,4 +633,176 @@ portraitCanvas.addEventListener('click', (e) => {
   portrait.scatter();
   comic(e.clientX, e.clientY - 30, 'BOOM!');
   sfx(() => music.pop());
+});
+
+/* ---------- Shooting stars (title screen) ---------- */
+const starWrap = $('#stars');
+let heroVisible = true;
+new IntersectionObserver(([en]) => (heroVisible = en.isIntersecting), { threshold: 0.2 }).observe($('.hero'));
+function spawnStar() {
+  if (started && heroVisible && document.visibilityState === 'visible') {
+    const s = document.createElement('button');
+    s.className = 'shooting';
+    s.setAttribute('aria-label', 'Catch the shooting star');
+    const fromLeft = Math.random() < 0.5;
+    const y = 6 + Math.random() * 38;
+    s.style.top = y + '%';
+    s.style.setProperty('--dir', fromLeft ? '1' : '-1');
+    s.style.left = fromLeft ? '-12%' : '112%';
+    s.style.animationDuration = 2.4 + Math.random() * 1.4 + 's';
+    s.innerHTML = '<span class="tail"></span><span class="head"></span>';
+    s.addEventListener('pointerdown', (e) => {
+      e.stopPropagation();
+      const r = s.getBoundingClientRect();
+      const cx = r.left + r.width * (fromLeft ? 0.85 : 0.15);
+      const cy = r.top + r.height / 2;
+      fx.burst(cx, cy, '#ffe7a3', 90);
+      fx.confetti(cx, cy, 30);
+      wishPop(cx, cy);
+      sfx(() => music.blip(1400, 0.3, 'sine', 0.3));
+      s.remove();
+    });
+    s.addEventListener('animationend', () => s.remove());
+    starWrap.appendChild(s);
+  }
+  setTimeout(spawnStar, 1800 + Math.random() * 2200);
+}
+function wishPop(x: number, y: number) {
+  const el = document.createElement('div');
+  el.className = 'wish-pop';
+  el.textContent = 'Wish granted ✨';
+  el.style.left = Math.min(window.innerWidth - 90, Math.max(90, x)) + 'px';
+  el.style.top = y + 'px';
+  document.body.appendChild(el);
+  setTimeout(() => el.remove(), 1800);
+}
+setTimeout(spawnStar, 2500);
+
+/* ---------- Paper plane ending ---------- */
+const PLANE_SVG = `<svg viewBox="0 0 64 40" width="84" height="52" aria-hidden="true">
+  <path d="M2 20 L62 2 L30 24 Z" fill="#fffaf0"/>
+  <path d="M30 24 L62 2 L40 38 Z" fill="#e9dcc3"/>
+  <path d="M30 24 L34 31 L40 38 Z" fill="#cdbd9e"/>
+  <path d="M2 20 L30 24 L62 2" fill="none" stroke="#b9a882" stroke-width="0.8"/>
+</svg>`;
+$('#fold').addEventListener('click', async () => {
+  const letter = $('#letter');
+  const btn = $('#fold');
+  btn.classList.remove('show');
+  letter.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  await sleep(500);
+  letter.classList.add('folding');
+  sfx(() => music.blip(500, 0.25, 'triangle', 0.2));
+  await sleep(1100);
+  const r = letter.getBoundingClientRect();
+  const sx = r.left + r.width / 2;
+  const sy = r.top + r.height / 2;
+  letter.hidden = true;
+  letter.classList.remove('folding');
+  await flyPlane(sx, sy);
+  fx.spell('FAWAZ', window.innerHeight * 0.38);
+  sfx(() => music.boom());
+  await sleep(600);
+  fx.show(4);
+  await sleep(3800);
+  const ls = $('#lantern-sec');
+  ls.hidden = false;
+  ls.scrollIntoView({ behavior: 'smooth', block: 'start' });
+});
+
+function flyPlane(sx: number, sy: number) {
+  return new Promise<void>((done) => {
+    const p = document.createElement('div');
+    p.className = 'plane';
+    p.innerHTML = PLANE_SVG;
+    document.body.appendChild(p);
+    const w = window.innerWidth;
+    const h = window.innerHeight;
+    // cubic bezier: swoop down-left, loop up, exit top-right
+    const P = [[sx, sy], [sx - w * 0.55, sy + h * 0.25], [sx + w * 0.1, -h * 0.15], [w + 120, -80]];
+    const bez = (t: number, i: 0 | 1) => {
+      const u = 1 - t;
+      return u * u * u * P[0][i] + 3 * u * u * t * P[1][i] + 3 * u * t * t * P[2][i] + t * t * t * P[3][i];
+    };
+    const T = reducedMotion ? 400 : 2200;
+    const t0 = performance.now();
+    let last = [sx, sy];
+    const step = (now: number) => {
+      const k = Math.min(1, (now - t0) / T);
+      const e = k < 0.5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2;
+      const x = bez(e, 0);
+      const y = bez(e, 1);
+      const ang = Math.atan2(y - last[1], x - last[0]);
+      p.style.transform = `translate(${x - 42}px, ${y - 26}px) rotate(${ang}rad) scale(${0.6 + 0.6 * Math.min(1, k * 3)})`;
+      if (k > 0.05) fx.trail(x, y);
+      last = [x, y];
+      if (k < 1) requestAnimationFrame(step);
+      else { p.remove(); done(); }
+    };
+    sfx(() => music.blip(900, 0.5, 'sine', 0.15));
+    requestAnimationFrame(step);
+  });
+}
+
+/* ---------- Sky lantern ---------- */
+const lantern = $('#lantern');
+let dragY: number | null = null;
+let released = false;
+lantern.addEventListener('pointerdown', (e) => {
+  if (released) return;
+  dragY = e.clientY;
+  lantern.setPointerCapture(e.pointerId);
+});
+lantern.addEventListener('pointermove', (e) => {
+  if (dragY === null || released) return;
+  const dy = Math.min(0, e.clientY - dragY);
+  lantern.style.transform = `translateY(${dy}px)`;
+  if (dy < -60) releaseLantern();
+});
+lantern.addEventListener('pointerup', (e) => {
+  if (released) return;
+  const dy = dragY === null ? 0 : e.clientY - dragY;
+  dragY = null;
+  if (dy < -25 || Math.abs(dy) < 6) releaseLantern(); // swipe up, or a simple tap
+  else lantern.style.transform = '';
+});
+lantern.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') releaseLantern(); });
+
+function releaseLantern() {
+  if (released) return;
+  released = true;
+  dragY = null;
+  lantern.style.transform = '';
+  lantern.classList.add('fly');
+  $('#swipe-hint').remove();
+  $('#lantern-sub').textContent = 'There it goes…';
+  sfx(() => music.blip(660, 0.6, 'sine', 0.2));
+  // more lanterns rise across the whole screen
+  const layer = document.createElement('div');
+  layer.className = 'lantern-layer';
+  document.body.appendChild(layer);
+  const n = reducedMotion ? 6 : window.innerWidth < 600 ? 14 : 22;
+  for (let i = 0; i < n; i++) {
+    const l = document.createElement('div');
+    l.className = 'mini-lantern';
+    const size = 14 + Math.random() * 22;
+    l.style.left = Math.random() * 100 + '%';
+    l.style.width = size + 'px';
+    l.style.height = size * 1.25 + 'px';
+    l.style.animationDuration = 9 + Math.random() * 7 + 's';
+    l.style.animationDelay = 0.8 + Math.random() * 5 + 's';
+    l.style.opacity = String(0.55 + Math.random() * 0.45);
+    layer.appendChild(l);
+  }
+  setTimeout(() => layer.remove(), 24000);
+  setTimeout(() => {
+    $('#lantern-done').classList.add('show');
+    $('#end-btns').classList.add('show');
+  }, 2600);
+}
+
+$('#reread').addEventListener('click', () => {
+  const letter = $('#letter');
+  letter.hidden = false;
+  letter.scrollIntoView({ behavior: 'smooth', block: 'start' });
 });

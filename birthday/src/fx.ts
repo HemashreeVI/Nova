@@ -9,6 +9,8 @@ type Particle = {
 
 type Rocket = { x: number; y: number; vx: number; vy: number; ty: number; color: string };
 
+type Glyph = { x: number; y: number; sx: number; sy: number; tx: number; ty: number; t: number; c: string; vy: number };
+
 type Wave = { x: number; y: number; t: number };
 
 type Web = { x0: number; y0: number; x: number; y: number; t: number; seed: number };
@@ -27,6 +29,7 @@ export class FX {
   private rockets: Rocket[] = [];
   private webs: Web[] = [];
   private waves: Wave[] = [];
+  private glyphs: Glyph[] = [];
   private last = performance.now();
   private auto = 0;
   autoFireworks = false;
@@ -116,6 +119,34 @@ export class FX {
     }
   }
 
+  // Sparks fly up from below and form a word, hold, then fall like embers
+  spell(word: string, cy = this.h * 0.4) {
+    const off = document.createElement('canvas');
+    const size = Math.min(this.w * 0.24, 170);
+    off.width = Math.ceil(this.w);
+    off.height = Math.ceil(size * 1.4);
+    const oc = off.getContext('2d')!;
+    oc.font = `${size}px Bangers, Impact, sans-serif`;
+    oc.textAlign = 'center';
+    oc.textBaseline = 'middle';
+    oc.fillStyle = '#fff';
+    oc.fillText(word, off.width / 2, off.height / 2);
+    const d = oc.getImageData(0, 0, off.width, off.height).data;
+    const step = this.w < 600 ? 4 : 5;
+    const colors = ['#ffd23f', '#ff4d4d', '#ffffff', '#ffe7a3', '#4dc3ff'];
+    for (let y = 0; y < off.height; y += step) {
+      for (let x = 0; x < off.width; x += step) {
+        if (d[(y * off.width + x) * 4 + 3] < 128) continue;
+        const sx = this.w / 2 + (Math.random() - 0.5) * 120;
+        this.glyphs.push({
+          x: sx, y: this.h + 20, sx, sy: this.h + 20,
+          tx: x, ty: cy - off.height / 2 + y,
+          t: -Math.random() * 25, c: colors[(Math.random() * colors.length) | 0], vy: 0,
+        });
+      }
+    }
+  }
+
   shockwave(x: number, y: number) {
     this.waves.push({ x, y, t: 0 }, { x, y, t: -6 }, { x, y, t: -12 });
   }
@@ -198,6 +229,38 @@ export class FX {
     }
     ctx.globalCompositeOperation = 'source-over';
     ctx.globalAlpha = 1;
+
+    // Spelled word
+    if (this.glyphs.length) {
+      ctx.globalCompositeOperation = 'lighter';
+      for (let i = this.glyphs.length - 1; i >= 0; i--) {
+        const g = this.glyphs[i];
+        g.t += dt;
+        if (g.t < 0) continue;
+        if (g.t < 55) {
+          const k = g.t / 55;
+          const e = 1 - Math.pow(1 - k, 3);
+          g.x = g.sx + (g.tx - g.sx) * e;
+          g.y = g.sy + (g.ty - g.sy) * e;
+        } else if (g.t < 200) {
+          g.x = g.tx + Math.sin(g.t * 0.2 + g.tx) * 0.6;
+          g.y = g.ty;
+        } else {
+          g.vy += 0.06 * dt;
+          g.y += g.vy * dt;
+        }
+        const a = g.t < 200 ? 1 : Math.max(0, 1 - (g.t - 200) / 70);
+        if (a <= 0) { this.glyphs.splice(i, 1); continue; }
+        const tw = g.t > 55 && g.t < 200 ? 0.7 + 0.3 * Math.sin(g.t * 0.5 + g.tx) : 1;
+        ctx.globalAlpha = a * tw;
+        ctx.fillStyle = g.c;
+        ctx.beginPath();
+        ctx.arc(g.x, g.y, 1.9, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.globalAlpha = 1;
+      ctx.globalCompositeOperation = 'source-over';
+    }
 
     // Shockwaves
     for (let i = this.waves.length - 1; i >= 0; i--) {

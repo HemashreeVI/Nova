@@ -144,28 +144,37 @@ section { min-height: 100vh; min-height: 100svh; padding: 90px 20px; display: fl
 }
 
 /* ---------- Cake ---------- */
-.cake { position: relative; width: 260px; height: 270px; margin-top: 46px; }
-.tier { position: absolute; left: 50%; transform: translateX(-50%); border-radius: 14px 14px 10px 10px; overflow: hidden; }
-.tier::after { content: ''; position: absolute; inset: 0; background: repeating-linear-gradient(90deg, transparent 0 18px, rgba(255, 255, 255, 0.08) 18px 22px); }
-.t1 { bottom: 26px; width: 240px; height: 78px; background: linear-gradient(#c62828, #8e1616); }
-.t2 { bottom: 100px; width: 190px; height: 66px; background: linear-gradient(#f7d167, #d19a1c); }
-.t3 { bottom: 162px; width: 140px; height: 54px; background: linear-gradient(#c62828, #8e1616); }
-.drip { position: absolute; top: 0; left: 0; right: 0; height: 18px; background: #fff6e6;
-  -webkit-mask: radial-gradient(circle at 10px 18px, transparent 7px, #000 7.5px) 0 0/20px 30px repeat-x;
-  mask: radial-gradient(circle at 10px 18px, transparent 7px, #000 7.5px) 0 0/20px 30px repeat-x; }
-.plate { position: absolute; bottom: 10px; left: 50%; transform: translateX(-50%); width: 280px; height: 18px; border-radius: 50%; background: linear-gradient(#dfe3f3, #8d93b3); box-shadow: 0 14px 30px rgba(0, 0, 0, 0.5); }
-.candles { position: absolute; bottom: 216px; left: 50%; transform: translateX(-50%); display: flex; gap: 14px; z-index: 2; }
-.candle { position: relative; width: 14px; height: 46px; border-radius: 3px; background: repeating-linear-gradient(45deg, #fff 0 6px, var(--cyan) 6px 12px); padding: 0; }
-.candle::before { content: ''; position: absolute; left: -14px; right: -14px; top: -50px; bottom: 0; } /* bigger tap area */
-.flame {
-  position: absolute; left: 50%; top: -30px; width: 14px; height: 24px; margin-left: -7px;
-  border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%;
-  background: radial-gradient(circle at 50% 70%, #fff 0 20%, #ffd23f 45%, #ff7a1a 75%, transparent 80%);
-  box-shadow: 0 0 18px #ffb347, 0 0 40px rgba(255, 179, 71, 0.6);
-  animation: flicker 0.15s infinite alternate; transform-origin: 50% 90%;
+.cake { position: relative; width: min(380px, 86vw); aspect-ratio: 729 / 900; margin-top: 30px; }
+.cake-img { width: 100%; height: 100%; display: block; filter: drop-shadow(0 30px 40px rgba(0, 0, 0, 0.55)); user-select: none; -webkit-user-drag: none; pointer-events: none; }
+.cake-glow {
+  position: absolute; left: 10%; right: 10%; top: 2%; height: 40%; border-radius: 50%; pointer-events: none;
+  background: radial-gradient(ellipse at 50% 60%, rgba(255, 190, 90, 0.45), transparent 65%);
+  filter: blur(10px); transition: opacity 0.8s ease; animation: glowPulse 2.6s ease-in-out infinite;
 }
-.candle.out .flame { animation: blowOut 0.4s forwards; }
-.smoke { position: absolute; left: 50%; top: -30px; width: 8px; height: 8px; margin-left: -4px; border-radius: 50%; background: rgba(220, 220, 230, 0.6); filter: blur(2px); animation: smoke 1.4s ease-out forwards; }
+.candles { position: absolute; inset: 0; pointer-events: none; }
+.candle {
+  --d: 0s; position: absolute; width: 3.1%; height: 13%; transform: translate(-50%, -100%); pointer-events: auto; padding: 0;
+  border-radius: 2px 2px 1px 1px;
+  background:
+    repeating-linear-gradient(135deg, transparent 0 6px, rgba(212, 164, 55, 0.95) 6px 9px),
+    linear-gradient(90deg, #d8d1c2 0%, #fffdf6 35%, #ffffff 50%, #ece6d8 75%, #bfb6a3 100%);
+  box-shadow: 0 2px 3px rgba(0, 0, 0, 0.35);
+}
+.candle::before { content: ''; position: absolute; left: -120%; right: -120%; top: -90%; bottom: -10%; } /* bigger tap area */
+.candle::after { content: ''; position: absolute; left: 50%; top: -9%; width: 1.5px; height: 10%; margin-left: -0.75px; background: #2b2118; border-radius: 1px; }
+.flame {
+  position: absolute; left: 50%; bottom: 104%; width: 230%; height: 62%; transform: translateX(-50%);
+  border-radius: 50% 50% 45% 45% / 62% 62% 38% 38%;
+  background: radial-gradient(ellipse at 50% 78%, #fff 0 14%, #fff4c2 24%, #ffcf4a 44%, #ff8a1c 64%, rgba(255, 90, 20, 0) 76%);
+  filter: blur(0.4px);
+  box-shadow: 0 0 10px 3px rgba(255, 170, 60, 0.75), 0 0 30px 10px rgba(255, 140, 40, 0.35);
+  transform-origin: 50% 95%; animation: flicker 0.18s var(--d) infinite alternate, sway 2.4s var(--d) ease-in-out infinite;
+}
+.flame::before { content: ''; position: absolute; left: 32%; right: 32%; bottom: 6%; height: 30%; border-radius: 50%; background: rgba(90, 140, 255, 0.55); filter: blur(1px); }
+.candle.out .flame { animation: blowOut 0.45s forwards; }
+.smoke { position: absolute; left: 50%; bottom: 104%; width: 120%; height: 8%; margin-left: -60%; border-radius: 50%; background: rgba(220, 220, 230, 0.55); filter: blur(2px); animation: smoke 1.6s ease-out forwards; }
+@keyframes sway { 50% { rotate: 4deg; } }
+@keyframes glowPulse { 50% { transform: scale(1.06); } }
 
 /* ---------- Balloons ---------- */
 .pop-count { margin-top: 16px; font-weight: 600; color: var(--gold); letter-spacing: 1px; }
@@ -230,8 +239,8 @@ section { min-height: 100vh; min-height: 100svh; padding: 90px 20px; display: fl
 @keyframes shine { to { background-position: -250% 0; } }
 @keyframes cue { 0% { transform: scaleY(0); transform-origin: top; } 50% { transform: scaleY(1); transform-origin: top; } 51% { transform-origin: bottom; } 100% { transform: scaleY(0); transform-origin: bottom; } }
 @keyframes comic { 0% { opacity: 0; transform: translate(-50%, -50%) scale(0.3) rotate(-15deg); } 25% { opacity: 1; transform: translate(-50%, -50%) scale(1.15) rotate(-8deg); } 100% { opacity: 0; transform: translate(-50%, -110%) scale(1) rotate(-8deg); } }
-@keyframes flicker { from { transform: scale(1, 1) rotate(-2deg); } to { transform: scale(0.92, 1.08) rotate(2deg); } }
-@keyframes blowOut { to { transform: scale(0.1, 0.4) translateY(10px); opacity: 0; } }
+@keyframes flicker { from { scale: 1 1; } to { scale: 0.9 1.1; } }
+@keyframes blowOut { to { scale: 0.1 0.3; opacity: 0; } }
 @keyframes smoke { to { transform: translateY(-60px) scale(3); opacity: 0; } }
 @keyframes float { 50% { transform: translateY(-16px) rotate(3deg); } }
 @keyframes popAway { to { transform: scale(1.6); opacity: 0; } }
@@ -278,13 +287,6 @@ section { min-height: 100vh; min-height: 100svh; padding: 90px 20px; display: fl
 @keyframes agePulse { 50% { transform: scale(1.05); -webkit-text-stroke-color: rgba(226, 54, 54, 0.22); } }
 .hero > *:not(.halftone):not(.big-age) { position: relative; }
 
-/* ---------- Cake topper ---------- */
-.topper {
-  position: absolute; left: 50%; bottom: 290px; transform: translateX(-50%); z-index: 3;
-  font-family: var(--comic); font-size: 58px; color: var(--gold); -webkit-text-stroke: 2px #000;
-  text-shadow: 3px 3px 0 var(--red); animation: float 3s ease-in-out infinite;
-}
-.cake { margin-top: 100px; }
 
 /* ---------- Life counter ---------- */
 .life { margin-top: 30px; width: min(560px, 100%); display: flex; flex-direction: column; gap: 4px; }
@@ -339,3 +341,60 @@ body.shake .app { animation: bigShake 0.5s; }
 }
 .photo.show { opacity: 1; filter: none; transform: translateX(-50%) scale(1); pointer-events: auto; }
 
+
+/* ---------- Shooting stars ---------- */
+.stars { position: absolute; inset: 0; overflow: hidden; }
+.shooting {
+  --dir: 1; position: absolute; width: 170px; height: 40px; padding: 0; z-index: 3;
+  transform: rotate(calc(var(--dir) * 18deg)) scaleX(var(--dir));
+  animation: shoot linear forwards;
+}
+.shooting .tail { position: absolute; right: 18px; top: 50%; width: 150px; height: 2px; margin-top: -1px; background: linear-gradient(90deg, transparent, rgba(255, 240, 200, 0.9)); border-radius: 2px; }
+.shooting .head { position: absolute; right: 10px; top: 50%; width: 8px; height: 8px; margin-top: -4px; border-radius: 50%; background: #fff; box-shadow: 0 0 10px 4px rgba(255, 231, 163, 0.9), 0 0 30px 8px rgba(255, 200, 100, 0.5); }
+@keyframes shoot { from { translate: 0 0; opacity: 0; } 8% { opacity: 1; } 85% { opacity: 1; } to { translate: calc(var(--dir) * 125vw) 28vh; opacity: 0; } }
+.wish-pop {
+  position: fixed; z-index: 52; pointer-events: none; transform: translate(-50%, -50%); white-space: nowrap;
+  font-family: var(--hand); font-size: 30px; color: #fff3c4; text-shadow: 0 0 12px rgba(245, 197, 66, 0.9), 0 2px 4px #000;
+  animation: wishFloat 1.8s ease-out forwards;
+}
+@keyframes wishFloat { 0% { opacity: 0; transform: translate(-50%, -30%) scale(0.7); } 20% { opacity: 1; transform: translate(-50%, -50%) scale(1); } 100% { opacity: 0; transform: translate(-50%, -160%) scale(1); } }
+
+/* ---------- Paper plane ending ---------- */
+.fold-btn { opacity: 0; pointer-events: none; transform: translateY(10px); transition: opacity 0.6s, transform 0.6s; }
+.fold-btn.show { opacity: 1; pointer-events: auto; transform: none; }
+.letter.folding { animation: foldUp 1.1s cubic-bezier(.6, 0, .4, 1) forwards; transform-origin: 50% 50%; }
+@keyframes foldUp {
+  0% { transform: none; }
+  35% { transform: perspective(900px) rotateX(70deg) scale(0.8); border-radius: 22px; }
+  70% { transform: perspective(900px) rotateX(70deg) rotateZ(-20deg) scale(0.25); opacity: 1; }
+  100% { transform: perspective(900px) rotateX(70deg) rotateZ(-20deg) scale(0.05); opacity: 0; }
+}
+.plane { position: fixed; left: 0; top: 0; z-index: 53; pointer-events: none; filter: drop-shadow(0 6px 8px rgba(0, 0, 0, 0.5)); will-change: transform; }
+
+/* ---------- Sky lantern ---------- */
+.lantern-sec { overflow: hidden; background: radial-gradient(ellipse at 50% 120%, rgba(255, 140, 40, 0.18), transparent 60%); }
+.lantern-stage { position: relative; height: 360px; width: 100%; display: flex; align-items: flex-end; justify-content: center; margin-top: 10px; }
+.lantern { position: relative; display: flex; flex-direction: column; align-items: center; cursor: grab; touch-action: none; user-select: none; -webkit-user-select: none; transition: transform 0.3s; }
+.lantern.fly { animation: lanternRise 9s cubic-bezier(.4, 0, .6, 1) forwards; cursor: default; }
+.l-body {
+  position: relative; width: 96px; height: 120px; border-radius: 42% 42% 22% 22% / 38% 38% 18% 18%;
+  background: radial-gradient(ellipse at 50% 85%, #fff2c9 0%, #ffc15e 35%, #f2802c 70%, #b4471b 100%);
+  box-shadow: 0 0 40px 12px rgba(255, 150, 50, 0.55), 0 0 120px 40px rgba(255, 120, 40, 0.25), inset 0 -10px 20px rgba(120, 40, 10, 0.35);
+  animation: lanternGlow 2.2s ease-in-out infinite;
+}
+.l-body::before { content: ''; position: absolute; inset: 8% 18%; border-left: 1px solid rgba(150, 60, 20, 0.25); border-right: 1px solid rgba(150, 60, 20, 0.25); border-radius: 40%; }
+.l-flame { position: absolute; left: 50%; bottom: 8px; width: 14px; height: 20px; margin-left: -7px; border-radius: 50% 50% 45% 45% / 60% 60% 40% 40%; background: radial-gradient(ellipse at 50% 75%, #fff 0 20%, #ffd35a 50%, rgba(255, 120, 20, 0) 75%); animation: flicker 0.2s infinite alternate; }
+.l-string { width: 1px; height: 26px; background: rgba(255, 231, 163, 0.5); }
+.l-tag { max-width: 200px; padding: 8px 12px; border-radius: 6px; background: #fbf3de; color: #5a3a12; font-family: var(--hand); font-size: 19px; line-height: 1.15; text-align: center; box-shadow: 0 4px 12px rgba(0, 0, 0, 0.4); rotate: -3deg; }
+.swipe-hint { position: absolute; bottom: 210px; left: 50%; translate: -50% 0; font-size: 30px; color: var(--gold-l); animation: hintUp 1.4s ease-in-out infinite; pointer-events: none; }
+@keyframes hintUp { 0% { transform: translateY(14px); opacity: 0; } 50% { opacity: 1; } 100% { transform: translateY(-14px); opacity: 0; } }
+@keyframes lanternGlow { 50% { box-shadow: 0 0 50px 16px rgba(255, 160, 60, 0.65), 0 0 140px 50px rgba(255, 120, 40, 0.3), inset 0 -10px 20px rgba(120, 40, 10, 0.35); } }
+@keyframes lanternRise { 0% { transform: translate(0, 0) rotate(0); } 25% { transform: translate(-14px, -30vh) rotate(-4deg); } 50% { transform: translate(12px, -60vh) rotate(3deg) scale(0.8); } 100% { transform: translate(-6px, -130vh) rotate(-2deg) scale(0.45); opacity: 0.2; } }
+.lantern-layer { position: fixed; inset: 0; pointer-events: none; z-index: 45; overflow: hidden; }
+.mini-lantern {
+  position: absolute; bottom: -60px; border-radius: 42% 42% 22% 22% / 38% 38% 18% 18%;
+  background: radial-gradient(ellipse at 50% 85%, #fff2c9 0%, #ffc15e 40%, #e8742a 80%);
+  box-shadow: 0 0 18px 6px rgba(255, 150, 50, 0.5);
+  animation: miniRise linear forwards;
+}
+@keyframes miniRise { 0% { transform: translate(0, 0); } 33% { transform: translate(12px, -40vh); } 66% { transform: translate(-10px, -80vh) scale(0.8); } 100% { transform: translate(6px, -125vh) scale(0.55); opacity: 0; } }

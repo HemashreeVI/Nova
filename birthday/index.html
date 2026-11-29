@@ -54,6 +54,7 @@
     <main id="app" class="app" hidden>
       <!-- 2. Hero -->
       <section class="hero">
+        <div id="stars" class="stars" aria-hidden="false"></div>
         <div class="halftone"></div>
         <div class="big-age" aria-hidden="true"><span id="big-age">22</span></div>
         <p class="kicker reveal">4 December · <span id="lvl">Level 22 unlocked</span></p>
@@ -82,12 +83,9 @@
         <h3 class="sec-title reveal">Make a wish first.</h3>
         <p class="sec-sub reveal">Then tap the candles to blow them out. Or blow into your mic, that works too.</p>
         <div class="cake reveal">
-          <div class="topper" id="topper">22</div>
+          <div class="cake-glow" id="cake-glow"></div>
+          <img class="cake-img" src="./cake.webp" alt="A red and gold birthday cake with Fawaz written on it" />
           <div id="candles" class="candles"></div>
-          <div class="tier t1"><span class="drip"></span></div>
-          <div class="tier t2"><span class="drip"></span></div>
-          <div class="tier t3"><span class="drip"></span></div>
-          <div class="plate"></div>
         </div>
         <button id="mic" class="btn ghost reveal">🎤 Blow with mic</button>
         <p id="cake-done" class="done-msg">Wish saved. I won't ask what it was. 🤫</p>
@@ -152,8 +150,25 @@
           <p id="letter-sign" class="letter-sign"></p>
           <p id="skip" class="skip">tap the letter to show it all</p>
         </article>
+        <button id="fold" class="btn fold-btn">✈️ Fold it into a plane</button>
+      </section>
+
+      <!-- 9. Sky lantern -->
+      <section id="lantern-sec" class="lantern-sec" hidden>
+        <h3 class="sec-title">One last wish.</h3>
+        <p id="lantern-sub" class="sec-sub">Swipe the lantern up to let it go 🏮</p>
+        <div class="lantern-stage">
+          <div id="lantern" class="lantern" role="button" tabindex="0" aria-label="Release the lantern">
+            <div class="l-body"><span class="l-flame"></span></div>
+            <div class="l-string"></div>
+            <div class="l-tag">May all your dreams come true, In shaa Allah 🤲</div>
+          </div>
+          <div id="swipe-hint" class="swipe-hint">↑</div>
+        </div>
+        <p id="lantern-done" class="done-msg">Your wish is on its way. 🌙</p>
         <div id="end-btns" class="end-btns">
           <button id="sky" class="btn">🎆 Light up the sky</button>
+          <button id="reread" class="btn ghost">📜 Read the letter again</button>
           <button id="replay" class="btn ghost">↺ Watch again</button>
         </div>
       </section>
