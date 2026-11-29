@@ -106,7 +106,7 @@ async function midnightCountdown() {
   const today = new Date();
   const unlockAt = new Date(today.getFullYear(), 11, 4, 0, 0, 0);
   const lockFrom = new Date(today.getFullYear(), 10, 1); // only lock during 1 Nov – 3 Dec
-  const preview = new URLSearchParams(location.search).has('preview');
+  const preview = new URLSearchParams(location.search).has('preview') || location.hash === '#preview';
   if (preview || Date.now() >= +unlockAt || Date.now() < +lockFrom) return;
   const lock = $('#lock');
   const out = $('#lock-time');
