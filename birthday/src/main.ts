@@ -210,7 +210,7 @@ let lastWeb = 0;
 document.addEventListener('pointerdown', (e) => {
   if (!started) return;
   const t = e.target as HTMLElement;
-  if (t.closest('button, .balloon, .letter, .scratch, .blast-wrap, .portrait, .lantern, .envelope, .bounty, a')) return;
+  if (t.closest('button, .balloon, .letter, .scratch, .blast-wrap, .portrait, .lantern, .envelope, .bounty, .katkat, a')) return;
   const now = performance.now();
   if (now - lastWeb < 120) return;
   lastWeb = now;
@@ -898,4 +898,18 @@ function openBounty() {
   if (navigator.vibrate) navigator.vibrate(30);
   $('#bounty-sub').textContent = 'There you go.';
   setTimeout(() => $('#bounty-done').classList.add('show'), 700);
+  setTimeout(() => $('#katkat-wrap').classList.add('show'), 1800);
 }
+
+const katkat = $('#katkat');
+katkat.addEventListener('click', () => {
+  katkat.classList.remove('bounce');
+  void katkat.offsetWidth;
+  katkat.classList.add('bounce');
+  const r = katkat.getBoundingClientRect();
+  fx.burst(r.left + r.width / 2, r.top + r.height / 2, '#ffd75e', 60);
+  fx.confetti(r.left + r.width / 2, r.top + r.height / 2, 40);
+  sfx(() => music.blip(880, 0.2, 'triangle', 0.25));
+  if (navigator.vibrate) navigator.vibrate(20);
+  $('#katkat-done').classList.add('show');
+});
