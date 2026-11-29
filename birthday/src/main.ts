@@ -588,14 +588,18 @@ async function typeLetter() {
 const gcSec = $('#gc-sec');
 const gc = $('#gc');
 $('#gc-plan').textContent = GIFT.plan;
-$('#gc-plan2').textContent = GIFT.plan;
+$('#gc-label').textContent = GIFT.label;
+$('#gc-for').textContent = GIFT.tagline;
+$('#gc-back-line').textContent = GIFT.backLine;
+$('#gc-fine').textContent = GIFT.finePrint;
+$('#gc-redeem').textContent = GIFT.button;
 $('#gc-note').innerHTML = GIFT.note.map((l) => `<span>${l.replace(/</g, '&lt;')}</span>`).join('');
 const redeem = $<HTMLAnchorElement>('#gc-redeem');
 if (GIFT.link) redeem.href = GIFT.link;
 else redeem.remove();
 if (GIFT.code) $('#gc-code').textContent = GIFT.code;
 else $('#gc-code-row').remove();
-if (!GIFT.code) $('.gc-back-sub').insertAdjacentHTML('afterend', '<p class="gc-back-sub">Your gift is ready. Open it below 👇</p>');
+if (!GIFT.code) $('.gc-back-sub').insertAdjacentHTML('afterend', '<p class="gc-back-sub">Your pass is ready. Claim it below 👇</p>');
 
 function showGiftCard() {
   if (!gcSec.hidden) return;

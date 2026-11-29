@@ -410,3 +410,4 @@ body.shake .app { animation: bigShake 0.5s; }
 @keyframes holo { 0% { transform: translateX(-30%) rotate(0.01deg); } 50% { transform: translateX(30%); } 100% { transform: translateX(-30%); } }
 @keyframes gcFloat { 50% { translate: 0 -8px; } }
 @media (max-width: 380px) { .gc-face { padding: 16px; } }
+.gc-fine { margin-top: 14px; font-size: 12.5px; line-height: 1.5; color: var(--muted); }
