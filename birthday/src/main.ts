@@ -312,26 +312,26 @@ function stopMic() {
 /* ---------- 4. Balloons ---------- */
 const balloonWrap = $('#balloons');
 const wishList = $('#wish-list');
-const COLORS = ['#e23636', '#f5c542', '#3aa0ff'];
+const COLORS = ['#a3142a', '#d9a43a', '#efe6d2'];
+const BALLOON_IMG = ['red', 'gold', 'ivory'];
 const POS = [[12, 30], [40, 8], [68, 34]];
 let popped = 0;
 BALLOON_WISHES.forEach((wish, i) => {
   const b = document.createElement('button');
   b.className = 'balloon';
   b.setAttribute('aria-label', 'Pop balloon');
-  b.style.background = COLORS[i % COLORS.length];
-  b.style.color = COLORS[i % COLORS.length];
+
   b.style.left = POS[i % POS.length][0] + '%';
   b.style.top = POS[i % POS.length][1] + 'px';
   b.style.animationDelay = `${i * -1.3}s`;
-  b.innerHTML = '<span></span>';
+  b.innerHTML = `<img src="${import.meta.env.BASE_URL}balloon-${BALLOON_IMG[i % 3]}.webp" alt="" draggable="false" />`;
   b.addEventListener('click', () => {
     const r = b.getBoundingClientRect();
     b.classList.add('popped');
     const cx = r.left + r.width / 2;
     const cy = r.top + r.height / 2;
-    fx.burst(cx, cy, COLORS[i % COLORS.length], 60);
-    fx.confetti(cx, cy, 40);
+    fx.shreds(cx, cy, COLORS[i % COLORS.length]);
+    fx.burst(cx, cy, '#fff3d6', 24);
     comic(cx, cy - 20, 'POP!');
     sfx(() => music.pop());
     popped++;

@@ -3,7 +3,7 @@
 type Particle = {
   x: number; y: number; vx: number; vy: number;
   life: number; max: number; size: number; color: string;
-  shape: 'rect' | 'circle' | 'spark';
+  shape: 'rect' | 'circle' | 'spark' | 'shred';
   rot: number; vr: number; g: number; drag: number;
 };
 
@@ -15,8 +15,8 @@ type Wave = { x: number; y: number; t: number };
 
 type Web = { x0: number; y0: number; x: number; y: number; t: number; seed: number };
 
-const CONFETTI = ['#e23636', '#f5c542', '#ffffff', '#3aa0ff', '#ff7a59', '#ffd98a'];
-const FIRE = ['#ff4d4d', '#ffd23f', '#4dc3ff', '#ffffff', '#ff9f1c', '#c77dff'];
+const CONFETTI = ['#f6d77e', '#d9a43a', '#fff6dc', '#b9862b', '#a3142a', '#efe6d2'];
+const FIRE = ['#ffd98a', '#fff3d6', '#f6c453', '#ff9f5a', '#ffe7c2', '#d9a43a'];
 
 export const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -104,6 +104,20 @@ export class FX {
 
   show(n = 8) {
     for (let i = 0; i < n; i++) setTimeout(() => this.firework(), i * 260);
+  }
+
+  // Torn rubber pieces when a balloon pops
+  shreds(x: number, y: number, color: string) {
+    const n = reducedMotion ? 6 : 16;
+    for (let i = 0; i < n; i++) {
+      const a = Math.random() * Math.PI * 2;
+      const sp = 3 + Math.random() * 7;
+      this.parts.push({
+        x: x + Math.cos(a) * 20, y: y + Math.sin(a) * 26, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp - 2,
+        life: 0, max: 70 + Math.random() * 40, size: 7 + Math.random() * 10, color, shape: 'shred',
+        rot: Math.random() * 6, vr: (Math.random() - 0.5) * 0.5, g: 0.28, drag: 0.95,
+      });
+    }
   }
 
   trail(x: number, y: number) {
@@ -210,6 +224,24 @@ export class FX {
         ctx.beginPath();
         ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
         ctx.fill();
+      } else if (p.shape === 'shred') {
+        ctx.globalCompositeOperation = 'source-over';
+        ctx.save();
+        ctx.translate(p.x, p.y);
+        ctx.rotate(p.rot);
+        ctx.scale(1, Math.cos(p.life * 0.12));
+        ctx.beginPath();
+        const s = p.size;
+        ctx.moveTo(-s * 0.5, -s * 0.2);
+        ctx.quadraticCurveTo(-s * 0.1, -s * 0.6, s * 0.45, -s * 0.25);
+        ctx.lineTo(s * 0.3, s * 0.15);
+        ctx.quadraticCurveTo(0, s * 0.4, -s * 0.4, s * 0.25);
+        ctx.closePath();
+        ctx.fill();
+        ctx.fillStyle = 'rgba(255,255,255,0.25)';
+        ctx.fillRect(-s * 0.2, -s * 0.25, s * 0.25, s * 0.08);
+        ctx.restore();
+        ctx.globalCompositeOperation = 'lighter';
       } else {
         if (p.shape === 'rect') ctx.globalCompositeOperation = 'source-over';
         ctx.save();
