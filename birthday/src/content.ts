@@ -14,25 +14,6 @@ export const BALLOON_WISHES = [
 // He was born on 4 December 2004 (month is 0-based in JS: 11 = December).
 export const BIRTH = new Date(2004, 11, 4);
 
-// ---- Claude guest pass (free 7-day Claude Pro trial) ----
-// Paste your guest pass referral link into `link`.
-export const GIFT = {
-  plan: 'Claude Pro',
-  label: 'FREE PASS',
-  tagline: '7 days free · for building better systems',
-  backLine: '7-day Claude Pro pass · for Fawaz',
-  link: '', // your guest pass referral link
-  code: '', // leave empty for a guest pass (it's a link, not a code)
-  button: 'Claim your free pass →',
-  note: [
-    'I thought this would be a useful gift for you, from my side.',
-    'It’s a free 7-day pass for Claude Pro. A small bit of support for all the systems you’re building. I hope it helps you build them faster, cleaner and better than ever. 🚀',
-    'Go make something amazing with it.',
-  ],
-  finePrint:
-    'Heads up: it asks for card details when you sign up, but nothing is charged during the 7 days. If you don’t want to continue after that, just cancel before it ends. Pick the Pro plan, not Max, or the pass won’t apply.',
-};
-
 export const LETTER = [
   `Happy birthday, ${NAME}! 🎉`,
   'You helped me when things were hard. I never forgot that, and I’m still thankful for it.',

@@ -2,7 +2,7 @@ import './style.css';
 import { FX, reducedMotion } from './fx';
 import { Music } from './audio';
 import { Portrait } from './portrait';
-import { BALLOON_WISHES, BIRTH, GIFT, LETTER, SIGNED } from './content';
+import { BALLOON_WISHES, BIRTH, LETTER, SIGNED } from './content';
 
 const $ = <T extends HTMLElement = HTMLElement>(sel: string) => document.querySelector(sel) as T;
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
@@ -190,7 +190,7 @@ let lastWeb = 0;
 document.addEventListener('pointerdown', (e) => {
   if (!started) return;
   const t = e.target as HTMLElement;
-  if (t.closest('button, .balloon, .letter, .scratch, .blast-wrap, .portrait, .gc, a')) return;
+  if (t.closest('button, .balloon, .letter, .scratch, .blast-wrap, .portrait, a')) return;
   const now = performance.now();
   if (now - lastWeb < 120) return;
   lastWeb = now;
@@ -579,86 +579,9 @@ async function typeLetter() {
   sign.textContent = `— ${SIGNED}`;
   sign.classList.add('show');
   await sleep(600);
+  $('#end-btns').classList.add('show');
   fx.show(8);
-  await sleep(2200);
-  showGiftCard();
 }
-
-/* ---------- 9. Claude gift card ---------- */
-const gcSec = $('#gc-sec');
-const gc = $('#gc');
-$('#gc-plan').textContent = GIFT.plan;
-$('#gc-label').textContent = GIFT.label;
-$('#gc-for').textContent = GIFT.tagline;
-$('#gc-back-line').textContent = GIFT.backLine;
-$('#gc-fine').textContent = GIFT.finePrint;
-$('#gc-redeem').textContent = GIFT.button;
-$('#gc-note').innerHTML = GIFT.note.map((l) => `<span>${l.replace(/</g, '&lt;')}</span>`).join('');
-const redeem = $<HTMLAnchorElement>('#gc-redeem');
-if (GIFT.link) redeem.href = GIFT.link;
-else redeem.remove();
-if (GIFT.code) $('#gc-code').textContent = GIFT.code;
-else $('#gc-code-row').remove();
-if (!GIFT.code) $('.gc-back-sub').insertAdjacentHTML('afterend', '<p class="gc-back-sub">Your pass is ready. Claim it below 👇</p>');
-
-function showGiftCard() {
-  if (!gcSec.hidden) return;
-  gcSec.hidden = false;
-  requestAnimationFrame(() => gcSec.classList.add('in'));
-  gcSec.scrollIntoView({ behavior: 'smooth', block: 'start' });
-  setTimeout(() => {
-    const r = gc.getBoundingClientRect();
-    fx.burst(r.left + r.width / 2, r.top + r.height / 2, '#f5c542', 140);
-    comic(r.left + r.width / 2, r.top - 10, 'SURPRISE!');
-    sfx(() => music.pop());
-  }, 900);
-}
-
-// 3D tilt + moving shine
-const gcIn = gc.querySelector<HTMLElement>('.gc-in')!;
-let gcFlipped = false;
-function tilt(e: PointerEvent) {
-  const r = gc.getBoundingClientRect();
-  const px = (e.clientX - r.left) / r.width;
-  const py = (e.clientY - r.top) / r.height;
-  gc.style.setProperty('--mx', `${px * 100}%`);
-  gc.style.setProperty('--my', `${py * 100}%`);
-  gc.style.setProperty('--rx', `${(0.5 - py) * 18}deg`);
-  gc.style.setProperty('--ry', `${(px - 0.5) * 22}deg`);
-}
-gc.addEventListener('pointermove', tilt);
-gc.addEventListener('pointerleave', () => {
-  gc.style.setProperty('--rx', '0deg');
-  gc.style.setProperty('--ry', '0deg');
-});
-const flipCard = () => {
-  gcFlipped = !gcFlipped;
-  gcIn.classList.toggle('flipped', gcFlipped);
-  $('#gc-hint').textContent = gcFlipped ? 'Tap the card again to flip it back' : 'Move your finger over it ✨';
-  if (gcFlipped) {
-    const r = gc.getBoundingClientRect();
-    fx.confetti(r.left + r.width / 2, r.top + r.height / 2, 160);
-    sfx(() => music.pop());
-    setTimeout(() => $('#gc-panel').classList.add('show'), 500);
-    setTimeout(() => $('#end-btns').classList.add('show'), 1100);
-  }
-};
-gc.addEventListener('click', (e) => {
-  if ((e.target as HTMLElement).closest('a, .gc-copy')) return;
-  flipCard();
-});
-gc.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); flipCard(); } });
-$('#gc-copy')?.addEventListener('click', async (e) => {
-  e.stopPropagation();
-  const btn = e.currentTarget as HTMLButtonElement;
-  try {
-    await navigator.clipboard.writeText(GIFT.code);
-    btn.textContent = 'Copied ✓';
-  } catch {
-    btn.textContent = 'Long-press the code to copy';
-  }
-  setTimeout(() => (btn.textContent = 'Copy'), 2000);
-});
 
 $('#sky').addEventListener('click', () => {
   fx.show(14);
