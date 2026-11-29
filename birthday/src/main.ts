@@ -29,6 +29,7 @@ window.scrollTo(0, 0);
 const fx = new FX($<HTMLCanvasElement>('#fx'));
 const music = new Music();
 let soundOn = false;
+const soundBtn = $('#sound');
 const sfx = (fn: () => void) => { if (soundOn) fn(); };
 
 /* ---------- Comic word pop ---------- */
@@ -58,7 +59,12 @@ async function powerUp() {
   const bar = $('#charge-bar');
   const txt = $('#charge-text');
   const dur = reducedMotion ? 600 : 2200;
-  music.charge(dur / 1000); // unlocks audio on iOS, plays only a whoosh
+  music.charge(dur / 1000);
+  // Sound starts with this first tap (browsers only allow audio after a tap); the button mutes it.
+  soundOn = true;
+  music.start();
+  soundBtn.textContent = 'Sound on';
+  soundBtn.setAttribute('aria-label', 'Turn sound off');
   const t0 = performance.now();
   await new Promise<void>((done) => {
     const step = (now: number) => {
@@ -151,7 +157,6 @@ core.addEventListener('click', powerUp);
 $('#intro').addEventListener('click', (e) => { if (e.target !== core) powerUp(); });
 
 /* ---------- Sound toggle ---------- */
-const soundBtn = $('#sound');
 soundBtn.addEventListener('click', (e) => {
   e.stopPropagation();
   soundOn = music.toggle();
@@ -270,7 +275,10 @@ function cakeDone() {
 
 let micStream: MediaStream | null = null;
 let micRaf = 0;
-$('#mic').addEventListener('click', async () => {
+const micOk = !!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia) && window.isSecureContext && !/FBAN|FBAV|Instagram|WhatsApp|Line\//i.test(navigator.userAgent);
+if (micOk) $('.cake-sec .sec-sub').textContent = 'Then tap the candles to blow them out. Or blow into your mic.';
+else $('#mic').remove();
+$('#mic')?.addEventListener('click', async () => {
   const btn = $('#mic');
   try {
     micStream = await navigator.mediaDevices.getUserMedia({ audio: true });
@@ -300,7 +308,8 @@ $('#mic').addEventListener('click', async () => {
     };
     tick();
   } catch {
-    btn.textContent = 'Mic not available, just tap the candles.';
+    btn.remove();
+    $('.cake-sec .sec-sub').textContent = 'Just tap the candles to blow them out.';
   }
 });
 function stopMic() {
@@ -731,7 +740,10 @@ function wishPop(x: number, y: number) {
 setTimeout(spawnStar, 2500);
 
 /* ---------- Paper plane ending ---------- */
-const PLANE_SVG = `<img src="${import.meta.env.BASE_URL}plane.webp" width="110" alt="" />`;
+const PLANE_SRC = `${import.meta.env.BASE_URL}plane.webp`;
+const planePre = new Image();
+planePre.src = PLANE_SRC;
+const PLANE_SVG = `<img src="${PLANE_SRC}" width="130" alt="" />`;
 $('#fold').addEventListener('click', async () => {
   const letter = $('#letter');
   const btn = $('#fold');
@@ -777,7 +789,7 @@ function flyPlane(sx: number, sy: number) {
       const u = 1 - t;
       return u * u * u * P[0][i] + 3 * u * u * t * P[1][i] + 3 * u * t * t * P[2][i] + t * t * t * P[3][i];
     };
-    const T = reducedMotion ? 400 : 2200;
+    const T = reducedMotion ? 400 : 3400;
     const t0 = performance.now();
     let last = [sx, sy];
     const step = (now: number) => {
@@ -786,7 +798,7 @@ function flyPlane(sx: number, sy: number) {
       const x = bez(e, 0);
       const y = bez(e, 1);
       const ang = Math.atan2(y - last[1], x - last[0]);
-      p.style.transform = `translate(${x - 55}px, ${y - 24}px) rotate(${ang}rad) scale(${0.6 + 0.6 * Math.min(1, k * 3)})`;
+      p.style.transform = `translate(${x - 65}px, ${y - 28}px) rotate(${ang}rad) scale(${0.6 + 0.6 * Math.min(1, k * 3)})`;
       if (k > 0.05) fx.trail(x, y);
       last = [x, y];
       if (k < 1) requestAnimationFrame(step);

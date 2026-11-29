@@ -662,3 +662,7 @@ body { background: #03050c; }
 @keyframes kBounce { 30% { transform: scale(1.12) rotate(-4deg); } 60% { transform: scale(0.96) rotate(2deg); } }
 .katkat-done { font-weight: 600; font-size: 18px; opacity: 0; transition: opacity 0.5s; }
 .katkat-done.show { opacity: 1; }
+
+/* no double-tap zoom, no browser text inflation (Samsung Internet / Chrome Android) */
+html { touch-action: manipulation; text-size-adjust: 100%; -webkit-text-size-adjust: 100%; }
+button, .candle, .balloon, .bounty, .katkat, .seal, .lantern { touch-action: manipulation; }
