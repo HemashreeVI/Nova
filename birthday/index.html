@@ -6,14 +6,15 @@
     <meta name="theme-color" content="#0a0d1f" />
     <title>Happy Birthday, Fawaz!</title>
     <meta name="description" content="A little birthday surprise. Tap to open." />
-    <meta property="og:title" content="Happy Birthday, Fawaz! 🎉" />
+    <meta property="og:title" content="Happy Birthday, Fawaz" />
     <meta property="og:description" content="A little birthday surprise. Tap to open." />
     <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎂</text></svg>" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=Bangers&family=Outfit:wght@300;400;600;800&family=Caveat:wght@500;700&display=swap" rel="stylesheet" />
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700;900&family=Playfair+Display:ital,wght@0,600;0,800;1,500;1,600&family=Outfit:wght@300;400;600;800&family=Caveat:wght@500;700&display=swap" rel="stylesheet" />
   </head>
   <body>
+    <div class="sky" aria-hidden="true"><div id="sky1" class="star-layer s1"></div><div id="sky2" class="star-layer s2"></div><div id="sky3" class="star-layer s3"></div><div class="milky"></div></div>
     <canvas id="fx" aria-hidden="true"></canvas>
 
     <!-- 1. Intro -->
@@ -42,14 +43,13 @@
 
     <!-- Lock screen: shown only if opened before 12:00 AM on 4 Dec -->
     <div id="lock" class="lock" hidden>
-      <p class="lock-emoji">👀</p>
-      <p class="lock-title">Not yet!</p>
+            <p class="lock-title">Not yet!</p>
       <p class="lock-sub">This opens at 12:00 AM on 4 December.</p>
       <p id="lock-time" class="lock-time">00:00:00</p>
       <p class="lock-sub small">Come back when it hits zero.</p>
     </div>
 
-    <button id="sound" class="sound" aria-label="Turn sound on" hidden>🔇</button>
+    <button id="sound" class="sound" aria-label="Turn sound on" hidden>Sound off</button>
 
     <main id="app" class="app" hidden>
       <!-- 2. Hero -->
@@ -64,7 +64,7 @@
         </h1>
         <h2 id="name" class="name">FAWAZ</h2>
         <p class="hero-sub reveal">Another year of building cool stuff. Today, take a break and enjoy it.</p>
-        <p class="hint reveal">Tip: tap anywhere to shoot webs 🕸️</p>
+        <p class="hint reveal">Tip: tap anywhere to shoot webs</p>
         <div class="scroll-cue">scroll<span></span></div>
       </section>
 
@@ -75,7 +75,7 @@
           <canvas id="portrait"></canvas>
           <img id="photo" class="photo" alt="Fawaz" />
         </div>
-        <p id="portrait-msg" class="sec-sub reveal">Tap him. He'll put himself back together, like always. 😄</p>
+        <p id="portrait-msg" class="sec-sub reveal">Tap him. He'll put himself back together, like always.</p>
       </section>
 
       <!-- 3. Cake -->
@@ -87,8 +87,8 @@
           <img class="cake-img" src="./cake.webp" alt="A red and gold birthday cake with Fawaz written on it" />
           <div id="candles" class="candles"></div>
         </div>
-        <button id="mic" class="btn ghost reveal">🎤 Blow with mic</button>
-        <p id="cake-done" class="done-msg">Wish saved. I won't ask what it was. 🤫</p>
+        <button id="mic" class="btn ghost reveal">Blow with your mic</button>
+        <p id="cake-done" class="done-msg">Wish saved. I won't ask what it was.</p>
       </section>
 
       <!-- 4. Balloons -->
@@ -98,7 +98,7 @@
         <p id="pop-count" class="pop-count reveal">0 / 3 popped</p>
         <div id="balloons" class="balloons"></div>
         <ul id="wish-list" class="wish-list"></ul>
-        <p id="balloon-done" class="done-msg">All wishes unlocked! 🎉</p>
+        <p id="balloon-done" class="done-msg">All three wishes are yours.</p>
       </section>
 
       <!-- 5. Life counter -->
@@ -106,7 +106,7 @@
         <h3 class="sec-title reveal">You've been around for…</h3>
         <p class="sec-sub reveal">Since 4 December 2004. Still counting, live.</p>
         <div id="life" class="life reveal"></div>
-        <p class="sec-sub reveal life-foot">And the world's better with you in it. ❤️</p>
+        <p class="sec-sub reveal life-foot">And the world's better with you in it.</p>
       </section>
 
       <!-- 6. Power blast -->
@@ -130,7 +130,7 @@
         <div class="scratch reveal">
           <div class="scratch-msg">
             <span class="scratch-big">22</span>
-            <span>is going to be your best year yet.<br />In shaa Allah. ✨</span>
+            <span>is going to be your best year yet.<br />In shaa Allah.</span>
           </div>
           <canvas id="scratch" class="scratch-foil"></canvas>
         </div>
@@ -138,42 +138,48 @@
 
       <!-- 8. Gift -->
       <section class="gift-sec">
-        <h3 class="sec-title reveal">One last thing.</h3>
-        <p class="sec-sub reveal">There's a gift for you. Tap to open it.</p>
-        <button id="gift" class="gift reveal" aria-label="Open the gift">
-          <span class="lid"><span class="bow"></span></span>
-          <span class="box"></span>
-          <span class="glow"></span>
-        </button>
+        <h3 class="sec-title reveal">A letter for you.</h3>
+        <p id="env-sub" class="sec-sub reveal">Tap the seal to open it.</p>
+        <div id="envelope" class="envelope reveal">
+          <div class="env-back"></div>
+          <div id="env-paper" class="env-paper" role="button" tabindex="0" aria-label="Pull the letter up to read">
+            <span class="env-paper-to">For Fawaz</span>
+            <span class="env-paper-line"></span><span class="env-paper-line"></span><span class="env-paper-line short"></span>
+          </div>
+          <div class="env-front"></div>
+          <div class="env-flap"></div>
+          <button id="seal" class="seal" aria-label="Break the seal"><span>F</span></button>
+          <p id="pull-hint" class="pull-hint">Pull up to read</p>
+        </div>
         <article id="letter" class="letter" hidden>
           <div id="letter-body" class="letter-body"></div>
           <p id="letter-sign" class="letter-sign"></p>
           <p id="skip" class="skip">tap the letter to show it all</p>
         </article>
-        <button id="fold" class="btn fold-btn">✈️ Fold it into a plane</button>
+        <button id="fold" class="btn fold-btn">Fold it into a plane</button>
       </section>
 
       <!-- 9. Sky lantern -->
       <section id="lantern-sec" class="lantern-sec" hidden>
         <h3 class="sec-title">One last wish.</h3>
-        <p id="lantern-sub" class="sec-sub">Swipe the lantern up to let it go 🏮</p>
+        <p id="lantern-sub" class="sec-sub">Swipe the lantern up to let it go</p>
         <div class="lantern-stage">
           <div id="lantern" class="lantern" role="button" tabindex="0" aria-label="Release the lantern">
             <div class="l-body"><span class="l-flame"></span></div>
             <div class="l-string"></div>
-            <div class="l-tag">May all your dreams come true, In shaa Allah 🤲</div>
+            <div class="l-tag">May all your dreams come true, In shaa Allah</div>
           </div>
-          <div id="swipe-hint" class="swipe-hint">↑</div>
+          <div id="swipe-hint" class="swipe-hint"></div>
         </div>
-        <p id="lantern-done" class="done-msg">Your wish is on its way. 🌙</p>
+        <p id="lantern-done" class="done-msg">Your wish is on its way.</p>
         <div id="end-btns" class="end-btns">
-          <button id="sky" class="btn">🎆 Light up the sky</button>
-          <button id="reread" class="btn ghost">📜 Read the letter again</button>
-          <button id="replay" class="btn ghost">↺ Watch again</button>
+          <button id="sky" class="btn">Light up the sky</button>
+          <button id="reread" class="btn ghost">Read the letter again</button>
+          <button id="replay" class="btn ghost">Watch again</button>
         </div>
       </section>
 
-      <footer class="foot">made with care ✨</footer>
+      <footer class="foot">made with care</footer>
     </main>
 
     <script type="module" src="/src/main.ts"></script>

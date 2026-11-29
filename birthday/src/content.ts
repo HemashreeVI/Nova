@@ -15,7 +15,7 @@ export const BALLOON_WISHES = [
 export const BIRTH = new Date(2004, 11, 4);
 
 export const LETTER = [
-  `Happy birthday, ${NAME}! 🎉`,
+  `Happy birthday, ${NAME}.`,
   'You helped me when things were hard. I never forgot that, and I’m still thankful for it.',
   'No need to reply to this. I just wanted you to know someone out here is cheering for you, and for Symmet too.',
   'And don’t worry. I’m not asking you to talk again or go back to how things were. I won’t start anything or bother you. I just want you to know that I still wish you the best.',
@@ -25,7 +25,7 @@ export const LETTER = [
   'Don’t hide what you feel just to make sure everyone else is okay. Take care of yourself first. You matter too.',
   'If you ever feel low, or feel like giving up, please don’t. Not now, not ever. Look at how far you’ve already come. You’re doing way better than you think.',
   'Hard days don’t last forever. This tough time will pass, and you’ll come out of it stronger, like you always do.',
-  'There’s always someone wishing the best for you. If you ever need help, or just someone to listen, that person is here.',
-  'May Allah bless you with good health, peace of mind and lots of success this year. Ameen. 🤲',
-  'Keep building. Keep shipping. And today, treat yourself to a Bounty. Okay, maybe three. You’ve earned them. 🥥🍫',
+  'There’s always someone wishing the best for you. And if you ever really need help, that person is still here. No strings, no pressure.',
+  'May Allah bless you with good health, peace of mind and lots of success this year. Ameen.',
+  'Keep building. Keep shipping. And today, treat yourself to a Bounty. Okay, maybe three. You’ve earned them.',
 ];

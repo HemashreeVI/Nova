@@ -126,14 +126,14 @@ export class FX {
     off.width = Math.ceil(this.w);
     off.height = Math.ceil(size * 1.4);
     const oc = off.getContext('2d')!;
-    oc.font = `${size}px Bangers, Impact, sans-serif`;
+    oc.font = `900 ${size * 0.78}px Cinzel, 'Times New Roman', serif`;
     oc.textAlign = 'center';
     oc.textBaseline = 'middle';
     oc.fillStyle = '#fff';
     oc.fillText(word, off.width / 2, off.height / 2);
     const d = oc.getImageData(0, 0, off.width, off.height).data;
-    const step = this.w < 600 ? 4 : 5;
-    const colors = ['#ffd23f', '#ff4d4d', '#ffffff', '#ffe7a3', '#4dc3ff'];
+    const step = this.w < 600 ? 3 : 4;
+    const colors = ['#ffe7a3', '#f6d77e', '#ffffff', '#f2c75c', '#fff3c4'];
     for (let y = 0; y < off.height; y += step) {
       for (let x = 0; x < off.width; x += step) {
         if (d[(y * off.width + x) * 4 + 3] < 128) continue;
@@ -255,7 +255,7 @@ export class FX {
         ctx.globalAlpha = a * tw;
         ctx.fillStyle = g.c;
         ctx.beginPath();
-        ctx.arc(g.x, g.y, 1.9, 0, Math.PI * 2);
+        ctx.arc(g.x, g.y, this.w < 600 ? 1.3 : 1.6, 0, Math.PI * 2);
         ctx.fill();
       }
       ctx.globalAlpha = 1;

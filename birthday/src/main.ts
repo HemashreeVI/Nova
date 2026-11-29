@@ -10,6 +10,22 @@ const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
 window.scrollTo(0, 0);
 
+// Starry sky: three layers of tiny stars that twinkle at different speeds
+(['#sky1', '#sky2', '#sky3'] as const).forEach((id, i) => {
+  const n = [140, 70, 28][i];
+  const size = [1, 1.6, 2.4][i];
+  const pts: string[] = [];
+  for (let k = 0; k < n; k++) {
+    const x = (Math.random() * 100).toFixed(2);
+    const y = (Math.random() * 100).toFixed(2);
+    const warm = Math.random() < 0.25;
+    pts.push(`${x}vw ${y}vh 0 ${Math.random() < 0.5 ? 0 : 0.3}px ${warm ? 'rgba(255,230,190,.9)' : 'rgba(230,240,255,.9)'}`);
+  }
+  const el = $(id);
+  el.style.width = el.style.height = size + 'px';
+  el.style.boxShadow = pts.join(',');
+});
+
 const fx = new FX($<HTMLCanvasElement>('#fx'));
 const music = new Music();
 let soundOn = false;
@@ -18,6 +34,8 @@ const sfx = (fn: () => void) => { if (soundOn) fn(); };
 /* ---------- Comic word pop ---------- */
 const WORDS = ['POW!', 'BOOM!', 'WOW!', 'YAY!', 'ZAP!', 'BAM!'];
 function comic(x: number, y: number, word = WORDS[(Math.random() * WORDS.length) | 0]) {
+  return; // comic words switched off for the realistic look
+
   const el = document.createElement('div');
   el.className = 'comic-pop';
   el.textContent = word;
@@ -48,7 +66,7 @@ async function powerUp() {
       const e = k * k;
       bar.style.width = e * 100 + '%';
       const pct = Math.round(e * 3000);
-      txt.textContent = pct < 100 ? `Charging… ${pct}%` : pct < 3000 ? `Power level: ${pct}%` : 'Power level: 3000% ⚡';
+      txt.textContent = pct < 100 ? `Charging… ${pct}%` : pct < 3000 ? `Power level: ${pct}%` : 'Power level: 3000%';
       k < 1 ? requestAnimationFrame(step) : done();
     };
     requestAnimationFrame(step);
@@ -137,7 +155,7 @@ const soundBtn = $('#sound');
 soundBtn.addEventListener('click', (e) => {
   e.stopPropagation();
   soundOn = music.toggle();
-  soundBtn.textContent = soundOn ? '🔊' : '🔇';
+  soundBtn.textContent = soundOn ? 'Sound on' : 'Sound off';
   soundBtn.setAttribute('aria-label', soundOn ? 'Turn sound off' : 'Turn sound on');
 });
 
@@ -192,7 +210,7 @@ let lastWeb = 0;
 document.addEventListener('pointerdown', (e) => {
   if (!started) return;
   const t = e.target as HTMLElement;
-  if (t.closest('button, .balloon, .letter, .scratch, .blast-wrap, .portrait, .lantern, a')) return;
+  if (t.closest('button, .balloon, .letter, .scratch, .blast-wrap, .portrait, .lantern, .envelope, a')) return;
   const now = performance.now();
   if (now - lastWeb < 120) return;
   lastWeb = now;
@@ -215,7 +233,7 @@ document.querySelectorAll('.reveal').forEach((el) => revealObs.observe(el));
 /* ---------- 3. Cake ---------- */
 const candleWrap = $('#candles');
 // Candle spots on the top of the cake, as % of the cake image (left, bottom-edge top)
-const SPOTS: [number, number][] = [[27, 26.2], [37.5, 27.4], [62.5, 27.4], [73, 26.2], [50, 28]];
+const SPOTS: [number, number][] = [[23, 25.6], [31.5, 27.6], [68.5, 27.6], [77, 25.6]];
 const CANDLES = SPOTS.length;
 let litCount = CANDLES;
 for (let i = 0; i < CANDLES; i++) {
@@ -256,7 +274,7 @@ $('#mic').addEventListener('click', async () => {
   const btn = $('#mic');
   try {
     micStream = await navigator.mediaDevices.getUserMedia({ audio: true });
-    btn.textContent = '🌬️ Blow now…';
+    btn.textContent = 'Blow now…';
     const AC = window.AudioContext || (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
     const ctx = new AC();
     const an = ctx.createAnalyser();
@@ -282,7 +300,7 @@ $('#mic').addEventListener('click', async () => {
     };
     tick();
   } catch {
-    btn.textContent = 'Mic not available, just tap the candles 🙂';
+    btn.textContent = 'Mic not available, just tap the candles.';
   }
 });
 function stopMic() {
@@ -319,7 +337,7 @@ BALLOON_WISHES.forEach((wish, i) => {
     popped++;
     $('#pop-count').textContent = `${popped} / ${BALLOON_WISHES.length} popped`;
     const li = document.createElement('li');
-    li.innerHTML = `<b>🎈</b><span></span>`;
+    li.innerHTML = `<b></b><span></span>`;
     li.querySelector('span')!.textContent = wish;
     wishList.appendChild(li);
     if (popped === BALLOON_WISHES.length) {
@@ -415,7 +433,7 @@ function chargeLoop(t0: number) {
     blastProg.style.strokeDashoffset = String(CIRC * (1 - charge));
     blastBtn.style.setProperty('--c', String(charge));
     blastBtn.classList.toggle('full', charge >= 1);
-    blastMsg.textContent = charge >= 1 ? 'Fully charged! Let go! ⚡' : `Charging… ${Math.round(charge * 100)}%`;
+    blastMsg.textContent = charge >= 1 ? 'Fully charged. Let go.' : `Charging… ${Math.round(charge * 100)}%`;
     if (navigator.vibrate && charge < 1 && Math.random() < 0.05) navigator.vibrate(8);
     chargeRaf = requestAnimationFrame(step);
   };
@@ -439,7 +457,7 @@ const release = () => {
   blastBtn.classList.remove('charging', 'full');
   blastProg.style.strokeDashoffset = String(CIRC);
   if (charge < 1) {
-    blastMsg.textContent = 'Not enough power. Hold it longer! 💪';
+    blastMsg.textContent = 'Not enough power yet. Hold it longer.';
     return;
   }
   const r = blastBtn.getBoundingClientRect();
@@ -454,7 +472,7 @@ const release = () => {
   document.body.classList.add('shake');
   if (navigator.vibrate) navigator.vibrate([60, 40, 120]);
   sfx(() => music.boom());
-  blastMsg.textContent = 'Now that’s power. Do it again! 🔥';
+  blastMsg.textContent = 'Now that’s power. Try it again.';
 };
 blastBtn.addEventListener('pointerup', release);
 blastBtn.addEventListener('pointercancel', release);
@@ -487,7 +505,7 @@ function paintFoil() {
   sctx.fillStyle = 'rgba(80,50,10,0.75)';
   sctx.font = '600 20px Outfit, system-ui, sans-serif';
   sctx.textAlign = 'center';
-  sctx.fillText('✦ SCRATCH HERE ✦', r.width / 2, r.height / 2 + 7);
+  sctx.fillText('SCRATCH HERE', r.width / 2, r.height / 2 + 7);
 }
 let scratchSeen = false;
 new IntersectionObserver(([en]) => {
@@ -541,24 +559,58 @@ scratch.addEventListener('pointercancel', endScratch);
 /* ---------- 7. Gift + letter ---------- */
 let letterOpen = false;
 let skipTyping = false;
-const gift = $('#gift');
-gift.addEventListener('click', async () => {
-  if (letterOpen) return;
-  letterOpen = true;
+const envelope = $('#envelope');
+const envPaper = $('#env-paper');
+let envStage = 0; // 0 sealed, 1 open (paper peeking), 2 letter out
+$('#seal').addEventListener('click', async (e) => {
+  e.stopPropagation();
+  if (envStage !== 0) return;
+  envStage = 1;
   fx.autoFireworks = false;
-  gift.classList.add('open');
-  const r = gift.getBoundingClientRect();
-  sfx(() => music.pop());
-  fx.burst(r.left + r.width / 2, r.top + 40, '#ffe7a3', 120);
-  fx.confetti(r.left + r.width / 2, r.top + 40, 160);
-  comic(r.left + r.width / 2, r.top, 'SURPRISE!');
+  const r = $('#seal').getBoundingClientRect();
+  fx.burst(r.left + r.width / 2, r.top + r.height / 2, '#b3122a', 50);
+  sfx(() => music.blip(220, 0.18, 'square', 0.25));
+  envelope.classList.add('open');
+  $('#env-sub').textContent = 'Now pull the letter up.';
+  if (navigator.vibrate) navigator.vibrate(25);
+});
+let pullY: number | null = null;
+envPaper.addEventListener('pointerdown', (e) => {
+  if (envStage !== 1) return;
+  pullY = e.clientY;
+  envPaper.setPointerCapture(e.pointerId);
+});
+envPaper.addEventListener('pointermove', (e) => {
+  if (pullY === null || envStage !== 1) return;
+  const dy = Math.min(0, e.clientY - pullY);
+  envPaper.style.setProperty('--pull', `${dy}px`);
+  if (dy < -70) takeLetterOut();
+});
+envPaper.addEventListener('pointerup', (e) => {
+  if (envStage !== 1) return;
+  const dy = pullY === null ? 0 : e.clientY - pullY;
+  pullY = null;
+  if (dy < -20 || Math.abs(dy) < 6) takeLetterOut();
+  else envPaper.style.setProperty('--pull', '0px');
+});
+envPaper.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') takeLetterOut(); });
+
+async function takeLetterOut() {
+  if (envStage !== 1) return;
+  envStage = 2;
+  letterOpen = true;
+  envelope.classList.add('out');
+  sfx(() => music.blip(700, 0.25, 'triangle', 0.15));
   await sleep(900);
-  gift.classList.add('gone');
+  envelope.hidden = true;
+  $('#env-sub').textContent = '';
   const letter = $('#letter');
   letter.hidden = false;
   letter.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  const r = letter.getBoundingClientRect();
+  fx.confetti(window.innerWidth / 2, Math.max(60, r.top), 90);
   await typeLetter();
-});
+}
 $('#letter').addEventListener('click', () => (skipTyping = true));
 
 async function typeLetter() {
@@ -670,7 +722,7 @@ function spawnStar() {
 function wishPop(x: number, y: number) {
   const el = document.createElement('div');
   el.className = 'wish-pop';
-  el.textContent = 'Wish granted ✨';
+  el.textContent = 'Wish granted';
   el.style.left = Math.min(window.innerWidth - 90, Math.max(90, x)) + 'px';
   el.style.top = y + 'px';
   document.body.appendChild(el);
@@ -699,12 +751,18 @@ $('#fold').addEventListener('click', async () => {
   const sy = r.top + r.height / 2;
   letter.hidden = true;
   letter.classList.remove('folding');
+  const veil = document.createElement('div');
+  veil.className = 'veil';
+  document.body.appendChild(veil);
+  requestAnimationFrame(() => veil.classList.add('on'));
   await flyPlane(sx, sy);
-  fx.spell('FAWAZ', window.innerHeight * 0.38);
+  fx.spell('FAWAZ', window.innerHeight * 0.42);
   sfx(() => music.boom());
   await sleep(600);
   fx.show(4);
   await sleep(3800);
+  veil.classList.remove('on');
+  setTimeout(() => veil.remove(), 900);
   const ls = $('#lantern-sec');
   ls.hidden = false;
   ls.scrollIntoView({ behavior: 'smooth', block: 'start' });
