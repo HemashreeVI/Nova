@@ -210,7 +210,7 @@ let lastWeb = 0;
 document.addEventListener('pointerdown', (e) => {
   if (!started) return;
   const t = e.target as HTMLElement;
-  if (t.closest('button, .balloon, .letter, .scratch, .blast-wrap, .portrait, .lantern, .envelope, a')) return;
+  if (t.closest('button, .balloon, .letter, .scratch, .blast-wrap, .portrait, .lantern, .envelope, .bounty, a')) return;
   const now = performance.now();
   if (now - lastWeb < 120) return;
   lastWeb = now;
@@ -859,3 +859,43 @@ $('#reread').addEventListener('click', () => {
   letter.hidden = false;
   letter.scrollIntoView({ behavior: 'smooth', block: 'start' });
 });
+
+/* ---------- Bounty: swipe to tear the wrapper ---------- */
+const bounty = $('#bounty');
+let bStart: number | null = null;
+let bOpened = false;
+bounty.addEventListener('pointerdown', (e) => {
+  if (bOpened) return;
+  bStart = e.clientX;
+  bounty.setPointerCapture(e.pointerId);
+});
+bounty.addEventListener('pointermove', (e) => {
+  if (bStart === null || bOpened) return;
+  const dx = Math.abs(e.clientX - bStart);
+  bounty.style.setProperty('--tear', String(Math.min(1, dx / 90)));
+  if (dx > 90) openBounty();
+});
+bounty.addEventListener('pointerup', (e) => {
+  if (bOpened) return;
+  const dx = bStart === null ? 0 : Math.abs(e.clientX - bStart);
+  bStart = null;
+  if (dx > 35 || dx < 6) openBounty(); // a real swipe, or a simple tap
+  else bounty.style.setProperty('--tear', '0');
+});
+bounty.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') openBounty(); });
+
+function openBounty() {
+  if (bOpened) return;
+  bOpened = true;
+  bStart = null;
+  bounty.classList.add('opened');
+  const r = bounty.getBoundingClientRect();
+  const cx = r.left + r.width / 2;
+  const cy = r.top + r.height / 2;
+  fx.shreds(cx, cy, '#f7f4ee'); // coconut flakes
+  fx.burst(cx, cy, '#ffe7c2', 40);
+  sfx(() => music.pop());
+  if (navigator.vibrate) navigator.vibrate(30);
+  $('#bounty-sub').textContent = 'There you go.';
+  setTimeout(() => $('#bounty-done').classList.add('show'), 700);
+}
