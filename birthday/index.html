@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="theme-color" content="#0a0d1f" />
+    <title>Happy Birthday, Fawaz!</title>
+    <meta name="description" content="A little birthday surprise. Tap to open." />
+    <meta property="og:title" content="Happy Birthday, Fawaz! 🎉" />
+    <meta property="og:description" content="A little birthday surprise. Tap to open." />
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎂</text></svg>" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Bangers&family=Outfit:wght@300;400;600;800&family=Caveat:wght@500;700&display=swap" rel="stylesheet" />
+  </head>
+  <body>
+    <canvas id="fx" aria-hidden="true"></canvas>
+
+    <!-- 1. Intro -->
+    <div id="intro" class="intro">
+      <p class="intro-hey">Hey Fawaz.</p>
+      <p class="intro-sub">Something's loading for you…</p>
+      <button id="core" class="core" aria-label="Tap to power up">
+        <span class="ring r1"></span>
+        <span class="ring r2"></span>
+        <span class="ring r3"></span>
+        <span class="core-center"></span>
+      </button>
+      <p id="intro-cta" class="intro-cta">Tap to power up</p>
+      <div class="charge"><div id="charge-bar" class="charge-bar"></div></div>
+      <p id="charge-text" class="charge-text">&nbsp;</p>
+    </div>
+    <div id="flash" class="flash"></div>
+
+    <button id="sound" class="sound" aria-label="Turn sound on" hidden>🔇</button>
+
+    <main id="app" class="app" hidden>
+      <!-- 2. Hero -->
+      <section class="hero">
+        <div class="halftone"></div>
+        <p class="kicker reveal">today is a big day</p>
+        <h1 class="title">
+          <span class="word happy" aria-label="Happy"></span>
+          <span class="word birthday" aria-label="Birthday"></span>
+        </h1>
+        <h2 id="name" class="name">FAWAZ</h2>
+        <p class="hero-sub reveal">Another year of building cool stuff. Today, take a break and enjoy it.</p>
+        <p class="hint reveal">Tip: tap anywhere to shoot webs 🕸️</p>
+        <div class="scroll-cue">scroll<span></span></div>
+      </section>
+
+      <!-- 3. Cake -->
+      <section class="cake-sec">
+        <h3 class="sec-title reveal">Make a wish first.</h3>
+        <p class="sec-sub reveal">Then tap the candles to blow them out. Or blow into your mic, that works too.</p>
+        <div class="cake reveal">
+          <div id="candles" class="candles"></div>
+          <div class="tier t1"><span class="drip"></span></div>
+          <div class="tier t2"><span class="drip"></span></div>
+          <div class="tier t3"><span class="drip"></span></div>
+          <div class="plate"></div>
+        </div>
+        <button id="mic" class="btn ghost reveal">🎤 Blow with mic</button>
+        <p id="cake-done" class="done-msg">Wish saved. I won't ask what it was. 🤫</p>
+      </section>
+
+      <!-- 4. Balloons -->
+      <section class="balloon-sec">
+        <h3 class="sec-title reveal">Pop them all.</h3>
+        <p class="sec-sub reveal">Each one has a wish inside.</p>
+        <p id="pop-count" class="pop-count reveal">0 / 3 popped</p>
+        <div id="balloons" class="balloons"></div>
+        <ul id="wish-list" class="wish-list"></ul>
+        <p id="balloon-done" class="done-msg">All wishes unlocked! 🎉</p>
+      </section>
+
+      <!-- 5. Projects -->
+      <section class="projects-sec">
+        <h3 class="sec-title reveal">Some cool things you built</h3>
+        <p class="sec-sub reveal">Tap a card to flip it.</p>
+        <div id="cards" class="cards"></div>
+      </section>
+
+      <!-- 6. Stats -->
+      <section class="stats-sec">
+        <h3 class="sec-title reveal">Your stats this year</h3>
+        <div id="stats" class="stats"></div>
+      </section>
+
+      <!-- 7. Gift -->
+      <section class="gift-sec">
+        <h3 class="sec-title reveal">One last thing.</h3>
+        <p class="sec-sub reveal">There's a gift for you. Tap to open it.</p>
+        <button id="gift" class="gift reveal" aria-label="Open the gift">
+          <span class="lid"><span class="bow"></span></span>
+          <span class="box"></span>
+          <span class="glow"></span>
+        </button>
+        <article id="letter" class="letter" hidden>
+          <div id="letter-body" class="letter-body"></div>
+          <p id="letter-sign" class="letter-sign"></p>
+          <p id="skip" class="skip">tap the letter to show it all</p>
+        </article>
+        <div id="end-btns" class="end-btns">
+          <button id="sky" class="btn">🎆 Light up the sky</button>
+          <button id="replay" class="btn ghost">↺ Watch again</button>
+        </div>
+      </section>
+
+      <footer class="foot">made with care 🤍</footer>
+    </main>
+
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
