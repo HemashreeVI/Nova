@@ -186,22 +186,6 @@ section { min-height: 100vh; min-height: 100svh; padding: 90px 20px; display: fl
 }
 .wish-list li b { font-size: 22px; }
 
-/* ---------- Cards ---------- */
-.cards { margin-top: 34px; display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; width: min(1000px, 100%); }
-.card { perspective: 1000px; height: 230px; }
-.card-in { position: relative; width: 100%; height: 100%; transition: transform 0.7s cubic-bezier(.3, 1.3, .4, 1); transform-style: preserve-3d; }
-.card.flipped .card-in { transform: rotateY(180deg); }
-.face { position: absolute; inset: 0; border-radius: 20px; padding: 22px; backface-visibility: hidden; -webkit-backface-visibility: hidden; display: flex; flex-direction: column; justify-content: center; align-items: center; border: 1px solid var(--line); overflow: hidden; }
-.front { background: linear-gradient(150deg, rgba(226, 54, 54, 0.28), rgba(19, 24, 56, 0.9) 60%); }
-.front::before { content: ''; position: absolute; inset: 0; background-image: radial-gradient(rgba(255, 255, 255, 0.07) 1px, transparent 1.4px); background-size: 10px 10px; }
-.front .emo { font-size: 50px; filter: drop-shadow(0 6px 12px rgba(0, 0, 0, 0.5)); }
-.front h4 { font-family: var(--comic); font-weight: 400; font-size: 34px; letter-spacing: 1px; margin-top: 8px; color: #fff; }
-.front .tag { font-size: 12px; letter-spacing: 1.5px; text-transform: uppercase; color: var(--gold-l); margin-top: 6px; }
-.front .tap { position: absolute; bottom: 14px; font-size: 11px; color: var(--muted); letter-spacing: 2px; }
-.back { transform: rotateY(180deg); background: linear-gradient(150deg, rgba(245, 197, 66, 0.2), rgba(19, 24, 56, 0.95) 60%); text-align: left; align-items: flex-start; }
-.back h4 { font-family: var(--comic); font-weight: 400; font-size: 24px; color: var(--gold); letter-spacing: 1px; margin-bottom: 8px; }
-.back p { font-size: 15.5px; line-height: 1.5; color: #eceefa; }
-
 /* ---------- Stats ---------- */
 .stats { margin-top: 34px; display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; width: min(760px, 100%); }
 .stat { padding: 26px 14px; border-radius: 20px; background: var(--card); border: 1px solid var(--line); position: relative; overflow: hidden; }

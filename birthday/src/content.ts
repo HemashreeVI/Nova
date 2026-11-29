@@ -11,58 +11,6 @@ export const BALLOON_WISHES = [
   'May Allah keep good people around you, always',
 ];
 
-export type Project = {
-  name: string;
-  tag: string;
-  emoji: string;
-  note: string;
-};
-
-export const PROJECTS: Project[] = [
-  {
-    name: 'Symmet',
-    tag: 'the startup',
-    emoji: '🛋️',
-    note:
-      'Helping big furniture showrooms show their designs with AI. Building your own startup while still in college takes guts. Hope this is the year it really takes off.',
-  },
-  {
-    name: 'HippocampAI',
-    tag: 'SanDisk Hackathon · 1st runner-up',
-    emoji: '🧠',
-    note:
-      'AI memory that fits on a USB drive and goes wherever you go. 1st runner-up out of 1000+ teams is no small thing. That was really cool to see.',
-  },
-  {
-    name: 'TraceBrain',
-    tag: 'Graph Hacks 2026',
-    emoji: '🕸️',
-    note:
-      'A company memory where every answer shows where it came from. Most AI tools never do that. You did.',
-  },
-  {
-    name: 'NexusRAG',
-    tag: 'one piece a day, for 30 days',
-    emoji: '⚡',
-    note:
-      'Showing up every single day and shipping a tested piece is real discipline. Most people quit by day 5.',
-  },
-  {
-    name: 'sarvam-editor',
-    tag: 'for Indian creators',
-    emoji: '🎬',
-    note:
-      'An open-source video editor with captions and dubbing in Indian languages. That will help a lot of creators.',
-  },
-  {
-    name: 'Drone rescue sim',
-    tag: 'robotics side',
-    emoji: '🚁',
-    note:
-      'Drones that help find people in floods. AI, maps and robotics in one project. Proper hero stuff.',
-  },
-];
-
 export const STATS = [
   { value: 40, suffix: '+', label: 'projects on GitHub' },
   { value: 1000, suffix: '+', label: 'teams you beat at SanDisk' },

@@ -1,7 +1,7 @@
 import './style.css';
 import { FX, reducedMotion } from './fx';
 import { Music } from './audio';
-import { BALLOON_WISHES, LETTER, PROJECTS, SIGNED, STATS } from './content';
+import { BALLOON_WISHES, LETTER, SIGNED, STATS } from './content';
 
 const $ = <T extends HTMLElement = HTMLElement>(sel: string) => document.querySelector(sel) as T;
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
@@ -123,7 +123,7 @@ let lastWeb = 0;
 document.addEventListener('pointerdown', (e) => {
   if (!started) return;
   const t = e.target as HTMLElement;
-  if (t.closest('button, .card, .balloon, .letter, a')) return;
+  if (t.closest('button, .balloon, .letter, a')) return;
   const now = performance.now();
   if (now - lastWeb < 120) return;
   lastWeb = now;
@@ -256,33 +256,6 @@ BALLOON_WISHES.forEach((wish, i) => {
     }
   });
   balloonWrap.appendChild(b);
-});
-
-/* ---------- 5. Project cards ---------- */
-const cards = $('#cards');
-PROJECTS.forEach((p, i) => {
-  const c = document.createElement('div');
-  c.className = 'card reveal';
-  c.style.transitionDelay = `${(i % 3) * 90}ms`;
-  c.setAttribute('role', 'button');
-  c.tabIndex = 0;
-  c.innerHTML = `
-    <div class="card-in">
-      <div class="face front"><div class="emo"></div><h4></h4><div class="tag"></div><div class="tap">TAP TO FLIP</div></div>
-      <div class="face back"><h4></h4><p></p></div>
-    </div>`;
-  c.querySelector('.emo')!.textContent = p.emoji;
-  c.querySelectorAll('h4').forEach((h) => (h.textContent = p.name));
-  c.querySelector('.tag')!.textContent = p.tag;
-  c.querySelector('.back p')!.textContent = p.note;
-  const flip = () => {
-    c.classList.toggle('flipped');
-    sfx(() => music.blip(520, 0.12, 'triangle', 0.25));
-  };
-  c.addEventListener('click', flip);
-  c.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); flip(); } });
-  cards.appendChild(c);
-  revealObs.observe(c);
 });
 
 /* ---------- 6. Stats ---------- */
