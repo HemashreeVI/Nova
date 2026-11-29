@@ -610,3 +610,20 @@ body { background: #03050c; }
 .candle { width: 2.4%; height: 16%; background: url('/candle.webp') center / 100% 100% no-repeat; box-shadow: none; border-radius: 0; filter: drop-shadow(1px 2px 2px rgba(0, 0, 0, 0.35)); }
 .candle::after { display: none; }
 .flame { bottom: 99%; }
+
+/* ---- warm wine & gold theme to match the cake ---- */
+.sky::after { content: ''; position: absolute; inset: 0; background: radial-gradient(900px 600px at 50% 0%, rgba(140, 21, 38, 0.18), transparent 60%), radial-gradient(800px 600px at 50% 100%, rgba(217, 164, 58, 0.08), transparent 60%); }
+.star-layer.s2 { opacity: 0.35; filter: sepia(1) saturate(2) hue-rotate(-10deg); }
+.intro, .countdown, .lock { background: radial-gradient(circle at 50% 50%, #2a0b11 0%, #120406 55%, #050203 100%); }
+.lantern-sec { background: none; }
+.cd-clock { color: #f3d9a6; text-shadow: 0 0 20px rgba(217, 164, 58, 0.45); }
+.charge-text { color: #f3d9a6; }
+.intro-cta { color: #d9b56a; }
+.kicker { color: #d9b56a; }
+.sec-sub { color: #cdbfa8; }
+.life-lbl, .gc-hint, .foot, .cd-label { color: #a8957a; }
+.sound { background: rgba(20, 6, 8, 0.6); }
+
+/* smaller wax seal */
+.seal { width: 56px; height: 56px; margin: -28px 0 0 -28px; }
+.hero-sub { color: #f1e6d2; } .wish-list li { background: rgba(255, 240, 220, 0.05); border-color: rgba(217, 181, 106, 0.2); }
