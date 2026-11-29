@@ -5,6 +5,6 @@
   "description": "Nova's transparent always-on-top window (Electron). Started by main.py.",
   "main": "main.js",
   "devDependencies": {
-    "electron": "45.0.0"
+    "electron": "45.5.0"
   }
 }
