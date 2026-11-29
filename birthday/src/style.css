@@ -627,3 +627,4 @@ body { background: #03050c; }
 /* smaller wax seal */
 .seal { width: 56px; height: 56px; margin: -28px 0 0 -28px; }
 .hero-sub { color: #f1e6d2; } .wish-list li { background: rgba(255, 240, 220, 0.05); border-color: rgba(217, 181, 106, 0.2); }
+.cake { width: min(290px, 68vw); margin-top: 24px; }
