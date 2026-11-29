@@ -1,7 +1,8 @@
 import './style.css';
 import { FX, reducedMotion } from './fx';
 import { Music } from './audio';
-import { BALLOON_WISHES, LETTER, SIGNED, STATS } from './content';
+import { Portrait } from './portrait';
+import { BALLOON_WISHES, BIRTH, LETTER, SIGNED } from './content';
 
 const $ = <T extends HTMLElement = HTMLElement>(sel: string) => document.querySelector(sel) as T;
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
@@ -53,13 +54,79 @@ async function powerUp() {
     requestAnimationFrame(step);
   });
   await sleep(350);
-  $('#flash').classList.add('go');
-  await sleep(120);
   $('#intro').classList.add('gone');
+  await midnightCountdown();
+  flash();
+  await sleep(120);
+  $('#countdown').hidden = true;
   $('#app').hidden = false;
   $('#sound').hidden = false;
   startHero();
 }
+function flash() {
+  const f = $('#flash');
+  f.classList.remove('go');
+  void f.offsetWidth;
+  f.classList.add('go');
+}
+
+// 11:59:50 PM -> 12:00:00 AM, like the clock striking midnight
+async function midnightCountdown() {
+  const cd = $('#countdown');
+  const clock = $('#cd-clock');
+  const num = $('#cd-num');
+  const date = $('#cd-date');
+  cd.hidden = false;
+  const N = reducedMotion ? 3 : 10;
+  for (let i = N; i >= 1; i--) {
+    clock.textContent = `11:59:${String(60 - i).padStart(2, '0')} PM`;
+    num.textContent = String(i);
+    num.classList.toggle('hot', i <= 3);
+    num.classList.remove('pop');
+    void num.offsetWidth;
+    num.classList.add('pop');
+    sfx(() => music.tick(i <= 3));
+    if (navigator.vibrate && i <= 3) navigator.vibrate(30);
+    await sleep(1000);
+  }
+  clock.textContent = '12:00:00 AM';
+  date.textContent = '4 December';
+  date.classList.add('today');
+  num.textContent = "IT'S 12!";
+  num.classList.remove('hot', 'pop');
+  num.classList.add('zero');
+  sfx(() => music.boom());
+  fx.show(5);
+  fx.confetti(window.innerWidth / 2, window.innerHeight / 2, 200);
+  await sleep(1500);
+}
+
+/* ---------- Lock until 12:00 AM on 4 Dec (add ?preview to skip) ---------- */
+(() => {
+  const unlockAt = new Date(new Date().getFullYear(), 11, 4, 0, 0, 0);
+  const preview = new URLSearchParams(location.search).has('preview');
+  if (preview || Date.now() >= +unlockAt) return;
+  const lock = $('#lock');
+  const out = $('#lock-time');
+  lock.hidden = false;
+  const tick = () => {
+    const ms = +unlockAt - Date.now();
+    if (ms <= 0) {
+      lock.classList.add('gone');
+      setTimeout(() => (lock.hidden = true), 800);
+      return;
+    }
+    const s = Math.floor(ms / 1000);
+    const d = Math.floor(s / 86400);
+    const hh = String(Math.floor((s % 86400) / 3600)).padStart(2, '0');
+    const mm = String(Math.floor((s % 3600) / 60)).padStart(2, '0');
+    const ss = String(s % 60).padStart(2, '0');
+    out.textContent = (d > 0 ? `${d}d ` : '') + `${hh}:${mm}:${ss}`;
+    setTimeout(tick, 250);
+  };
+  tick();
+})();
+
 core.addEventListener('click', powerUp);
 $('#intro').addEventListener('click', (e) => { if (e.target !== core) powerUp(); });
 
@@ -123,7 +190,7 @@ let lastWeb = 0;
 document.addEventListener('pointerdown', (e) => {
   if (!started) return;
   const t = e.target as HTMLElement;
-  if (t.closest('button, .balloon, .letter, a')) return;
+  if (t.closest('button, .balloon, .letter, .scratch, .blast-wrap, .portrait, a')) return;
   const now = performance.now();
   if (now - lastWeb < 120) return;
   lastWeb = now;
@@ -258,31 +325,211 @@ BALLOON_WISHES.forEach((wish, i) => {
   balloonWrap.appendChild(b);
 });
 
-/* ---------- 6. Stats ---------- */
-const statsEl = $('#stats');
-STATS.forEach((s) => {
-  const d = document.createElement('div');
-  d.className = 'stat reveal';
-  d.innerHTML = `<div class="num">0${s.suffix}</div><div class="lbl"></div>`;
-  d.querySelector('.lbl')!.textContent = s.label;
-  statsEl.appendChild(d);
-  revealObs.observe(d);
-  const countObs = new IntersectionObserver(([en]) => {
-    if (!en.isIntersecting) return;
-    countObs.disconnect();
-    const num = d.querySelector('.num')!;
-    const t0 = performance.now();
-    const dur = 1600;
-    const step = (now: number) => {
-      const k = Math.min(1, (now - t0) / dur);
-      const e = 1 - Math.pow(1 - k, 3);
-      num.textContent = Math.round(s.value * e).toLocaleString('en-IN') + s.suffix;
-      if (k < 1) requestAnimationFrame(step);
-    };
-    requestAnimationFrame(step);
-  }, { threshold: 0.6 });
-  countObs.observe(d);
+/* ---------- Age + date-aware intro ---------- */
+const now = new Date();
+const bdayThisYear = new Date(now.getFullYear(), 11, 4);
+const bdayLastYear = new Date(now.getFullYear() - 1, 11, 4);
+// Pick the birthday closest to today (so Jan opens still count as "late")
+const nearest = Math.abs(+now - +bdayThisYear) < Math.abs(+now - +bdayLastYear) ? bdayThisYear : bdayLastYear;
+const AGE = nearest.getFullYear() - BIRTH.getFullYear();
+const dayMs = 86400000;
+const startOfToday = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+const diffDays = Math.round((+nearest - +startOfToday) / dayMs);
+$('#big-age').textContent = String(AGE);
+$('#topper').textContent = String(AGE);
+$('#lvl').textContent = `Level ${AGE} unlocked`;
+$('.scratch-big').textContent = String(AGE);
+$('#who-age').textContent = String(AGE);
+const introSub = $('#intro-sub');
+if (diffDays > 0) introSub.textContent = `It's not the 4th yet${diffDays <= 7 ? ` (${diffDays} day${diffDays > 1 ? 's' : ''} to go)` : ''}, but here's your surprise early…`;
+else if (diffDays < 0) introSub.textContent = 'A little late, but the wishes are still fresh…';
+
+/* ---------- Sparkle trail ---------- */
+let lastTrail = 0;
+document.addEventListener('pointermove', (e) => {
+  if (!started) return;
+  const t = performance.now();
+  if (t - lastTrail < 28) return;
+  lastTrail = t;
+  fx.trail(e.clientX, e.clientY);
 });
+
+/* ---------- 5. Life counter (live) ---------- */
+const lifeEl = $('#life');
+const UNITS: [string, (ms: number) => number][] = [
+  ['days', (ms) => ms / dayMs],
+  ['hours', (ms) => ms / 3600000],
+  ['minutes', (ms) => ms / 60000],
+  ['seconds', (ms) => ms / 1000],
+  ['heartbeats (about)', (ms) => (ms / 60000) * 75],
+];
+const lifeNums = UNITS.map(([label]) => {
+  const d = document.createElement('div');
+  d.className = 'life-row';
+  d.innerHTML = '<span class="life-num">0</span><span class="life-lbl"></span>';
+  d.querySelector('.life-lbl')!.textContent = label;
+  lifeEl.appendChild(d);
+  return d.querySelector<HTMLElement>('.life-num')!;
+});
+let lifeStart = 0;
+const lifeObs = new IntersectionObserver(([en]) => {
+  if (!en.isIntersecting || lifeStart) return;
+  lifeStart = performance.now();
+  const tick = (t: number) => {
+    const ms = Date.now() - +BIRTH;
+    const k = Math.min(1, (t - lifeStart) / 1800); // count-up for the first 1.8s, then live
+    const e = 1 - Math.pow(1 - k, 3);
+    UNITS.forEach(([, f], i) => {
+      lifeNums[i].textContent = Math.floor(f(ms) * e).toLocaleString('en-IN');
+    });
+    requestAnimationFrame(tick);
+  };
+  requestAnimationFrame(tick);
+}, { threshold: 0.4 });
+lifeObs.observe(lifeEl);
+
+/* ---------- 6. Power blast (press and hold) ---------- */
+const blastBtn = $('#blast');
+const blastProg = document.getElementById('blast-progress') as unknown as SVGCircleElement;
+const blastMsg = $('#blast-msg');
+const CIRC = 2 * Math.PI * 54;
+blastProg.style.strokeDasharray = String(CIRC);
+blastProg.style.strokeDashoffset = String(CIRC);
+let charge = 0;
+let charging = false;
+let chargeRaf = 0;
+let chargeOsc: { stop: () => void } | null = null;
+const CHARGE_MS = 1400;
+
+function chargeLoop(t0: number) {
+  const step = (t: number) => {
+    if (!charging) return;
+    charge = Math.min(1, (t - t0) / CHARGE_MS);
+    blastProg.style.strokeDashoffset = String(CIRC * (1 - charge));
+    blastBtn.style.setProperty('--c', String(charge));
+    blastBtn.classList.toggle('full', charge >= 1);
+    blastMsg.textContent = charge >= 1 ? 'Fully charged! Let go! ⚡' : `Charging… ${Math.round(charge * 100)}%`;
+    if (navigator.vibrate && charge < 1 && Math.random() < 0.05) navigator.vibrate(8);
+    chargeRaf = requestAnimationFrame(step);
+  };
+  chargeRaf = requestAnimationFrame(step);
+}
+blastBtn.addEventListener('pointerdown', (e) => {
+  e.preventDefault();
+  blastBtn.setPointerCapture(e.pointerId);
+  charging = true;
+  charge = 0;
+  blastBtn.classList.add('charging');
+  if (soundOn) chargeOsc = music.hum();
+  chargeLoop(performance.now());
+});
+const release = () => {
+  if (!charging) return;
+  charging = false;
+  cancelAnimationFrame(chargeRaf);
+  chargeOsc?.stop();
+  chargeOsc = null;
+  blastBtn.classList.remove('charging', 'full');
+  blastProg.style.strokeDashoffset = String(CIRC);
+  if (charge < 1) {
+    blastMsg.textContent = 'Not enough power. Hold it longer! 💪';
+    return;
+  }
+  const r = blastBtn.getBoundingClientRect();
+  const cx = r.left + r.width / 2;
+  const cy = r.top + r.height / 2;
+  fx.shockwave(cx, cy);
+  fx.burst(cx, cy, '#bdf0ff', 160);
+  fx.confetti(cx, cy, 200);
+  comic(cx, cy - 90, 'BLAST!');
+  document.body.classList.remove('shake');
+  void document.body.offsetWidth;
+  document.body.classList.add('shake');
+  if (navigator.vibrate) navigator.vibrate([60, 40, 120]);
+  sfx(() => music.boom());
+  blastMsg.textContent = 'Now that’s power. Do it again! 🔥';
+};
+blastBtn.addEventListener('pointerup', release);
+blastBtn.addEventListener('pointercancel', release);
+blastBtn.addEventListener('contextmenu', (e) => e.preventDefault());
+
+/* ---------- 7. Scratch card ---------- */
+const scratch = $<HTMLCanvasElement>('#scratch');
+const sctx = scratch.getContext('2d')!;
+let scratched = false;
+function paintFoil() {
+  const r = scratch.getBoundingClientRect();
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  scratch.width = r.width * dpr;
+  scratch.height = r.height * dpr;
+  sctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  const g = sctx.createLinearGradient(0, 0, r.width, r.height);
+  g.addColorStop(0, '#b8862b');
+  g.addColorStop(0.3, '#f5d77a');
+  g.addColorStop(0.5, '#fff1c1');
+  g.addColorStop(0.7, '#e5b84a');
+  g.addColorStop(1, '#9c6f1e');
+  sctx.globalCompositeOperation = 'source-over';
+  sctx.fillStyle = g;
+  sctx.fillRect(0, 0, r.width, r.height);
+  // tiny sparkle texture
+  for (let i = 0; i < 260; i++) {
+    sctx.fillStyle = `rgba(255,255,255,${Math.random() * 0.35})`;
+    sctx.fillRect(Math.random() * r.width, Math.random() * r.height, 1.5, 1.5);
+  }
+  sctx.fillStyle = 'rgba(80,50,10,0.75)';
+  sctx.font = '600 20px Outfit, system-ui, sans-serif';
+  sctx.textAlign = 'center';
+  sctx.fillText('✦ SCRATCH HERE ✦', r.width / 2, r.height / 2 + 7);
+}
+let scratchSeen = false;
+new IntersectionObserver(([en]) => {
+  if (en.isIntersecting && !scratchSeen) { scratchSeen = true; paintFoil(); }
+}, { threshold: 0.1 }).observe(scratch);
+
+let scratching = false;
+let lastPt: [number, number] | null = null;
+let scratchCount = 0;
+function scratchAt(e: PointerEvent) {
+  const r = scratch.getBoundingClientRect();
+  const x = e.clientX - r.left;
+  const y = e.clientY - r.top;
+  sctx.globalCompositeOperation = 'destination-out';
+  sctx.lineWidth = 42;
+  sctx.lineCap = 'round';
+  sctx.beginPath();
+  sctx.moveTo(...(lastPt ?? [x, y]));
+  sctx.lineTo(x, y);
+  sctx.stroke();
+  lastPt = [x, y];
+  if (++scratchCount % 8 === 0) checkScratch();
+}
+function checkScratch() {
+  if (scratched) return;
+  const { width, height } = scratch;
+  const data = sctx.getImageData(0, 0, width, height).data;
+  let clear = 0;
+  let total = 0;
+  for (let i = 3; i < data.length; i += 64) { total++; if (data[i] === 0) clear++; }
+  if (clear / total > 0.5) {
+    scratched = true;
+    scratch.classList.add('done');
+    const r = scratch.getBoundingClientRect();
+    fx.confetti(r.left + r.width / 2, r.top + r.height / 2, 160);
+    comic(r.left + r.width / 2, r.top, 'WOW!');
+    sfx(() => music.pop());
+  }
+}
+scratch.addEventListener('pointerdown', (e) => {
+  scratching = true;
+  lastPt = null;
+  scratch.setPointerCapture(e.pointerId);
+  scratchAt(e);
+});
+scratch.addEventListener('pointermove', (e) => { if (scratching) scratchAt(e); });
+const endScratch = () => { scratching = false; lastPt = null; checkScratch(); };
+scratch.addEventListener('pointerup', endScratch);
+scratch.addEventListener('pointercancel', endScratch);
 
 /* ---------- 7. Gift + letter ---------- */
 let letterOpen = false;
@@ -345,4 +592,37 @@ $('#sky').addEventListener('click', () => {
 $('#replay').addEventListener('click', () => {
   window.scrollTo(0, 0);
   location.reload();
+});
+
+/* ---------- Portrait ---------- */
+const portraitCanvas = $<HTMLCanvasElement>('#portrait');
+const portrait = new Portrait(portraitCanvas, `${import.meta.env.BASE_URL}fawaz.png`);
+// Real photo (optional): put it at public/fawaz-photo.jpg. Particles build him, then melt into the photo.
+const photo = $<HTMLImageElement>('#photo');
+let photoOk = false;
+photo.onload = () => (photoOk = true);
+photo.onerror = () => photo.remove();
+photo.src = `${import.meta.env.BASE_URL}fawaz-photo.jpg`;
+let firstBuild = true;
+portrait.onAssembled = () => {
+  const r = portraitCanvas.getBoundingClientRect();
+  if (firstBuild) fx.confetti(r.left + r.width / 2, r.top + r.height * 0.3, 90);
+  firstBuild = false;
+  if (photoOk) setTimeout(() => {
+    photo.classList.add('show');
+    portraitCanvas.classList.add('faded');
+  }, 900);
+};
+photo.addEventListener('click', (e) => {
+  photo.classList.remove('show');
+  portraitCanvas.classList.remove('faded');
+  portrait.scatter();
+  comic(e.clientX, e.clientY - 30, 'BOOM!');
+  sfx(() => music.pop());
+});
+new IntersectionObserver(([en]) => { if (en.isIntersecting) void portrait.start(); }, { threshold: 0.3 }).observe(portraitCanvas);
+portraitCanvas.addEventListener('click', (e) => {
+  portrait.scatter();
+  comic(e.clientX, e.clientY - 30, 'BOOM!');
+  sfx(() => music.pop());
 });

@@ -9,6 +9,8 @@ type Particle = {
 
 type Rocket = { x: number; y: number; vx: number; vy: number; ty: number; color: string };
 
+type Wave = { x: number; y: number; t: number };
+
 type Web = { x0: number; y0: number; x: number; y: number; t: number; seed: number };
 
 const CONFETTI = ['#e23636', '#f5c542', '#ffffff', '#3aa0ff', '#ff7a59', '#ffd98a'];
@@ -24,6 +26,7 @@ export class FX {
   private parts: Particle[] = [];
   private rockets: Rocket[] = [];
   private webs: Web[] = [];
+  private waves: Wave[] = [];
   private last = performance.now();
   private auto = 0;
   autoFireworks = false;
@@ -98,6 +101,23 @@ export class FX {
 
   show(n = 8) {
     for (let i = 0; i < n; i++) setTimeout(() => this.firework(), i * 260);
+  }
+
+  trail(x: number, y: number) {
+    if (reducedMotion) return;
+    const colors = ['#ffe7a3', '#ffffff', '#bdf0ff', '#f5c542'];
+    for (let i = 0; i < 2; i++) {
+      this.parts.push({
+        x, y, vx: (Math.random() - 0.5) * 1.2, vy: (Math.random() - 0.5) * 1.2 - 0.3,
+        life: 0, max: 26 + Math.random() * 16, size: 1.2 + Math.random() * 1.6,
+        color: colors[(Math.random() * colors.length) | 0], shape: 'spark',
+        rot: 0, vr: 0, g: 0.02, drag: 0.96,
+      });
+    }
+  }
+
+  shockwave(x: number, y: number) {
+    this.waves.push({ x, y, t: 0 }, { x, y, t: -6 }, { x, y, t: -12 });
   }
 
   web(x: number, y: number) {
@@ -178,6 +198,24 @@ export class FX {
     }
     ctx.globalCompositeOperation = 'source-over';
     ctx.globalAlpha = 1;
+
+    // Shockwaves
+    for (let i = this.waves.length - 1; i >= 0; i--) {
+      const wv = this.waves[i];
+      wv.t += dt;
+      if (wv.t < 0) continue;
+      if (wv.t > 50) { this.waves.splice(i, 1); continue; }
+      const k = wv.t / 50;
+      const rad = (1 - Math.pow(1 - k, 3)) * Math.max(this.w, this.h) * 0.8;
+      ctx.strokeStyle = `rgba(189,240,255,${(1 - k) * 0.9})`;
+      ctx.lineWidth = 14 * (1 - k) + 1;
+      ctx.shadowColor = '#4dc3ff';
+      ctx.shadowBlur = 30;
+      ctx.beginPath();
+      ctx.arc(wv.x, wv.y, rad, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.shadowBlur = 0;
+    }
 
     // Webs
     for (let i = this.webs.length - 1; i >= 0; i--) {

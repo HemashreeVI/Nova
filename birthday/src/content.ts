@@ -11,12 +11,8 @@ export const BALLOON_WISHES = [
   'May Allah keep good people around you, always',
 ];
 
-export const STATS = [
-  { value: 40, suffix: '+', label: 'projects on GitHub' },
-  { value: 1000, suffix: '+', label: 'teams you beat at SanDisk' },
-  { value: 30, suffix: '', label: 'days of NexusRAG' },
-  { value: 3000, suffix: '%', label: 'power level today' },
-];
+// He was born on 4 December 2004 (month is 0-based in JS: 11 = December).
+export const BIRTH = new Date(2004, 11, 4);
 
 export const LETTER = [
   `Happy birthday, ${NAME}! 🎉`,
@@ -31,5 +27,5 @@ export const LETTER = [
   'Hard days don’t last forever. This tough time will pass, and you’ll come out of it stronger, like you always do.',
   'There’s always someone wishing the best for you. If you ever need help, or just someone to listen, that person is here.',
   'May Allah bless you with good health, peace of mind and lots of success this year. Ameen. 🤲',
-  'Keep building. Keep shipping. And eat a lot of cake today. 🎂',
+  'Keep building. Keep shipping. And today, treat yourself to a Bounty. Okay, maybe three. You’ve earned them. 🥥🍫',
 ];

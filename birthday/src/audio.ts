@@ -111,6 +111,48 @@ export class Music {
     } catch { /* audio not available */ }
   }
 
+  tick(high = false) {
+    this.blip(high ? 1320 : 880, 0.08, 'square', 0.15);
+  }
+
+  boom() {
+    try {
+      const ctx = this.ensure();
+      const t = ctx.currentTime;
+      const o = ctx.createOscillator();
+      const g = ctx.createGain();
+      o.type = 'sine';
+      o.frequency.setValueAtTime(140, t);
+      o.frequency.exponentialRampToValueAtTime(35, t + 0.6);
+      g.gain.setValueAtTime(0.9, t);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + 0.7);
+      o.connect(g).connect(this.master!);
+      o.start(t);
+      o.stop(t + 0.75);
+      this.pop();
+    } catch { /* audio not available */ }
+  }
+
+  // Rising hum while charging; returns a handle to stop it
+  hum() {
+    try {
+      const ctx = this.ensure();
+      const t = ctx.currentTime;
+      const o = ctx.createOscillator();
+      const g = ctx.createGain();
+      o.type = 'sawtooth';
+      o.frequency.setValueAtTime(90, t);
+      o.frequency.exponentialRampToValueAtTime(900, t + 1.4);
+      g.gain.setValueAtTime(0.0001, t);
+      g.gain.exponentialRampToValueAtTime(0.08, t + 0.3);
+      o.connect(g).connect(this.master!);
+      o.start(t);
+      return { stop: () => { try { g.gain.setTargetAtTime(0.0001, ctx.currentTime, 0.03); o.stop(ctx.currentTime + 0.2); } catch { /* already stopped */ } } };
+    } catch {
+      return null;
+    }
+  }
+
   thwip() {
     this.blip(1800, 0.09, 'sawtooth', 0.12);
   }
