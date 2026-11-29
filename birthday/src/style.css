@@ -666,3 +666,10 @@ body { background: #03050c; }
 /* no double-tap zoom, no browser text inflation (Samsung Internet / Chrome Android) */
 html { touch-action: manipulation; text-size-adjust: 100%; -webkit-text-size-adjust: 100%; }
 button, .candle, .balloon, .bounty, .katkat, .seal, .lantern { touch-action: manipulation; }
+
+/* never let anything widen the page sideways (fixes zoomed-out look on Android) */
+.app { overflow-x: clip; }
+html, body { overflow-x: hidden; max-width: 100%; }
+.katkat-wrap { transform: translateY(40px) scale(0.92); }
+.katkat-wrap.show { transform: none; }
+.scroll-cue { display: none; }
