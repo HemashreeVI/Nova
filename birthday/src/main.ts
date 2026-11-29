@@ -103,9 +103,11 @@ async function midnightCountdown() {
 
 /* ---------- Lock until 12:00 AM on 4 Dec (add ?preview to skip) ---------- */
 (() => {
-  const unlockAt = new Date(new Date().getFullYear(), 11, 4, 0, 0, 0);
+  const today = new Date();
+  const unlockAt = new Date(today.getFullYear(), 11, 4, 0, 0, 0);
+  const lockFrom = new Date(today.getFullYear(), 10, 1); // only lock during 1 Nov – 3 Dec
   const preview = new URLSearchParams(location.search).has('preview');
-  if (preview || Date.now() >= +unlockAt) return;
+  if (preview || Date.now() >= +unlockAt || Date.now() < +lockFrom) return;
   const lock = $('#lock');
   const out = $('#lock-time');
   lock.hidden = false;
