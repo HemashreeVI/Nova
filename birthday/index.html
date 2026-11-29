@@ -152,6 +152,43 @@
           <p id="letter-sign" class="letter-sign"></p>
           <p id="skip" class="skip">tap the letter to show it all</p>
         </article>
+      </section>
+
+      <!-- 9. Gift card (appears after the letter) -->
+      <section id="gc-sec" class="gc-sec" hidden>
+        <p class="kicker">wait, one more thing…</p>
+        <h3 class="sec-title">A little gift for you.</h3>
+        <p class="sec-sub">Tap the card to open it.</p>
+        <div id="gc" class="gc" role="button" tabindex="0" aria-label="Open your gift card">
+          <div class="gc-in">
+            <div class="gc-face gc-front">
+              <div class="gc-holo"></div>
+              <div class="gc-top">
+                <span class="gc-mark">✦</span>
+                <span class="gc-label">GIFT CARD</span>
+              </div>
+              <div class="gc-plan" id="gc-plan">Claude Pro</div>
+              <div class="gc-for">for building better systems</div>
+              <div class="gc-bottom">
+                <div><span class="gc-small">TO</span><span class="gc-name">FAWAZ</span></div>
+                <div class="gc-chip"></div>
+              </div>
+            </div>
+            <div class="gc-face gc-back">
+              <p class="gc-note-title">From my side 🤍</p>
+              <p class="gc-back-sub"><span id="gc-plan2">Claude Pro</span> · for Fawaz</p>
+              <div class="gc-code-row" id="gc-code-row">
+                <code id="gc-code">••••-••••-••••</code>
+                <button id="gc-copy" class="gc-copy">Copy</button>
+              </div>
+            </div>
+          </div>
+        </div>
+        <p id="gc-hint" class="gc-hint">Move your finger over it ✨</p>
+        <div id="gc-panel" class="gc-panel">
+          <p class="gc-note" id="gc-note"></p>
+          <a id="gc-redeem" class="btn gc-redeem" target="_blank" rel="noopener">Redeem your gift →</a>
+        </div>
         <div id="end-btns" class="end-btns">
           <button id="sky" class="btn">🎆 Light up the sky</button>
           <button id="replay" class="btn ghost">↺ Watch again</button>

@@ -14,6 +14,19 @@ export const BALLOON_WISHES = [
 // He was born on 4 December 2004 (month is 0-based in JS: 11 = December).
 export const BIRTH = new Date(2004, 11, 4);
 
+// ---- Claude gift card ----
+// After you buy the gift, paste the redeem link and/or code you receive here.
+export const GIFT = {
+  plan: 'Claude Pro',
+  link: '', // e.g. the redeem link from your gift email
+  code: '', // e.g. the gift code, if you got one
+  note: [
+    'I thought this would be a useful gift for you, from my side.',
+    'A small bit of support for all the systems you’re building. I hope it helps you build them faster, cleaner and better than ever. 🚀',
+    'Go make something amazing with it.',
+  ],
+};
+
 export const LETTER = [
   `Happy birthday, ${NAME}! 🎉`,
   'You helped me when things were hard. I never forgot that, and I’m still thankful for it.',
