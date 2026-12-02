@@ -2,6 +2,7 @@ import './style.css';
 import { FX, reducedMotion } from './fx';
 import { Music } from './audio';
 import { Portrait } from './portrait';
+import { initPhone, nextFrom, phoneStart, haptic } from './phone';
 import { BALLOON_WISHES, BIRTH, LETTER, SIGNED } from './content';
 
 const $ = <T extends HTMLElement = HTMLElement>(sel: string) => document.querySelector(sel) as T;
@@ -27,6 +28,7 @@ window.scrollTo(0, 0);
 });
 
 const fx = new FX($<HTMLCanvasElement>('#fx'));
+queueMicrotask(() => initPhone(fx, comic));
 const music = new Music();
 let soundOn = false;
 const soundBtn = $('#sound');
@@ -53,6 +55,7 @@ let started = false;
 async function powerUp() {
   if (started) return;
   started = true;
+  phoneStart(); // tilt + shake permission (iPhone asks once), keep the screen awake
   core.classList.add('charging');
   $('#intro-cta').style.visibility = 'hidden';
   $('.charge').classList.add('on');
@@ -271,6 +274,8 @@ function cakeDone() {
   comic(r.left + r.width / 2, r.top, 'YAY!');
   sfx(() => music.pop());
   setTimeout(() => $('#cake-done').classList.add('show'), 300);
+  haptic([30, 40, 60]);
+  nextFrom('.cake-sec', 2600);
 }
 
 let micStream: MediaStream | null = null;
@@ -354,6 +359,8 @@ BALLOON_WISHES.forEach((wish, i) => {
         $('#balloon-done').classList.add('show');
         balloonWrap.style.height = '0';
         fx.cannons();
+        haptic([30, 40, 60]);
+        nextFrom('.balloon-sec', 3200);
       }, 400);
     }
   });
@@ -482,6 +489,7 @@ const release = () => {
   if (navigator.vibrate) navigator.vibrate([60, 40, 120]);
   sfx(() => music.boom());
   blastMsg.textContent = 'Now that’s power. Try it again.';
+  nextFrom('.blast-sec', 3000);
 };
 blastBtn.addEventListener('pointerup', release);
 blastBtn.addEventListener('pointercancel', release);
@@ -552,6 +560,8 @@ function checkScratch() {
     fx.confetti(r.left + r.width / 2, r.top + r.height / 2, 160);
     comic(r.left + r.width / 2, r.top, 'WOW!');
     sfx(() => music.pop());
+    haptic([30, 40, 60]);
+    nextFrom('.scratch-sec', 3400);
   }
 }
 scratch.addEventListener('pointerdown', (e) => {
@@ -924,4 +934,5 @@ katkat.addEventListener('click', () => {
   sfx(() => music.blip(880, 0.2, 'triangle', 0.25));
   if (navigator.vibrate) navigator.vibrate(20);
   $('#katkat-done').classList.add('show');
+  nextFrom('.bounty-sec', 2600);
 });

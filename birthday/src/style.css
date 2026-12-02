@@ -673,3 +673,32 @@ html, body { overflow-x: hidden; max-width: 100%; }
 .katkat-wrap { transform: translateY(40px) scale(0.92); }
 .katkat-wrap.show { transform: none; }
 .scroll-cue { display: none; }
+
+/* ---------- phone experience ---------- */
+html { overscroll-behavior-y: none; scroll-snap-type: y proximity; }
+body { overscroll-behavior-y: none; }
+#app > section { scroll-snap-align: start; }
+/* the scene leans with the phone (tilt); `translate`/`rotate` stack on top of existing animations */
+.touch .stars { translate: calc(var(--tx, 0) * -22px) calc(var(--ty, 0) * -14px); }
+.touch .halftone { translate: calc(var(--tx, 0) * -10px) calc(var(--ty, 0) * -6px); }
+.touch .big-age { translate: calc(var(--tx, 0) * 16px) calc(var(--ty, 0) * 10px); }
+.touch .title, .touch .name { translate: calc(var(--tx, 0) * 6px) 0; }
+.touch .cake { translate: calc(var(--tx, 0) * 10px) 0; rotate: calc(var(--tx, 0) * 2deg); }
+.touch .balloons { translate: calc(var(--tx, 0) * 26px) calc(var(--ty, 0) * 10px); }
+.touch .portrait { translate: calc(var(--tx, 0) * -8px) 0; }
+.touch .lantern-stage { translate: calc(var(--tx, 0) * 18px) 0; }
+.touch .bounty { rotate: calc(var(--tx, 0) * 3deg); }
+/* story-style progress dots */
+.dots { position: fixed; right: max(6px, env(safe-area-inset-right)); top: 50%; translate: 0 -50%; z-index: 40; display: flex; flex-direction: column; gap: 9px; padding: 8px 4px;
+  opacity: 0; pointer-events: none; transition: opacity .6s; }
+.dots.show { opacity: .9; pointer-events: auto; }
+.dots button { width: 7px; height: 7px; padding: 0; border: 0; border-radius: 50%; background: rgba(255, 255, 255, .25); transition: height .3s, background .3s; position: relative; }
+.dots button::before { content: ''; position: absolute; inset: -9px -10px; } /* bigger finger target */
+.dots button.seen { background: rgba(245, 197, 66, .55); }
+.dots button.on { height: 22px; border-radius: 4px; background: var(--gold); box-shadow: 0 0 10px rgba(245, 197, 66, .7); }
+@media (pointer: fine) { .dots { display: none; } }
+/* phones held sideways: ask to turn back */
+@media (orientation: landscape) and (max-height: 520px) and (pointer: coarse) {
+  body::after { content: 'Turn your phone upright ↻'; position: fixed; inset: 0; z-index: 200; display: grid; place-items: center; background: #0a0d1f; color: var(--gold);
+    font-family: var(--comic); font-size: 30px; letter-spacing: 1px; text-align: center; }
+}
