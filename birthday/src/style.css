@@ -675,9 +675,7 @@ html, body { overflow-x: hidden; max-width: 100%; }
 .scroll-cue { display: none; }
 
 /* ---------- phone experience ---------- */
-html { overscroll-behavior-y: none; scroll-snap-type: y proximity; }
-body { overscroll-behavior-y: none; }
-#app > section { scroll-snap-align: start; }
+/* (no scroll-snap or overscroll rules: with html+body overflow-x hidden they freeze touch scrolling on Android) */
 /* the scene leans with the phone (tilt); `translate`/`rotate` stack on top of existing animations */
 .touch .stars { translate: calc(var(--tx, 0) * -22px) calc(var(--ty, 0) * -14px); }
 .touch .halftone { translate: calc(var(--tx, 0) * -10px) calc(var(--ty, 0) * -6px); }

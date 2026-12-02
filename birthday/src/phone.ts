@@ -65,10 +65,11 @@ function listenMotion() {
 /** Call from the first tap (power-up): iPhones only allow motion access from a tap. */
 export function phoneStart() {
   const D: any = (window as any).DeviceOrientationEvent, M: any = (window as any).DeviceMotionEvent;
-  // iPhones (and some browsers) ask first; either way we listen, and events simply don't come if it was refused
-  Promise.all([D?.requestPermission?.(), M?.requestPermission?.()].map(p => Promise.resolve(p).catch(() => 'denied')))
-    .finally(() => { if (D || M) listenMotion(); });
-  wakeWanted = true; keepAwake();
+  // iPhones (and some browsers) ask first; either way we listen, and events simply don't come if it was refused.
+  // Every step is guarded: a browser that throws here must not stop the birthday page.
+  const ask = (E: any) => { try { return typeof E?.requestPermission === 'function' ? Promise.resolve(E.requestPermission()).catch(() => 'denied') : Promise.resolve('n/a'); } catch { return Promise.resolve('denied'); } };
+  Promise.all([ask(D), ask(M)]).then(() => { try { if (D || M) listenMotion(); } catch { /* no motion */ } });
+  wakeWanted = true; keepAwake().catch(() => {});
 }
 
 /* ---------- glide to the next section once one is done ---------- */

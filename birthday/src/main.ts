@@ -55,17 +55,19 @@ let started = false;
 async function powerUp() {
   if (started) return;
   started = true;
-  phoneStart(); // tilt + shake permission (iPhone asks once), keep the screen awake
+  powerUpRun().catch((e) => { started = false; console.error(e); }); // if anything fails, the next tap tries again
+}
+async function powerUpRun() {
   core.classList.add('charging');
+  // tilt + shake permission (iPhone asks once) and keep the screen awake; never allowed to stop the power-up
+  try { phoneStart(); } catch (e) { console.warn('phone extras unavailable', e); }
   $('#intro-cta').style.visibility = 'hidden';
   $('.charge').classList.add('on');
   const bar = $('#charge-bar');
   const txt = $('#charge-text');
   const dur = reducedMotion ? 600 : 2200;
-  music.charge(dur / 1000);
   // Sound starts with this first tap (browsers only allow audio after a tap); the button mutes it.
-  soundOn = true;
-  music.start();
+  try { music.charge(dur / 1000); soundOn = true; music.start(); } catch (e) { console.warn('sound unavailable', e); }
   soundBtn.textContent = 'Sound on';
   soundBtn.setAttribute('aria-label', 'Turn sound off');
   const t0 = performance.now();
@@ -158,6 +160,8 @@ async function midnightCountdown() {
 
 core.addEventListener('click', powerUp);
 $('#intro').addEventListener('click', (e) => { if (e.target !== core) powerUp(); });
+// some in-app browsers drop the click after a touch; the end of the touch starts it too
+$('#intro').addEventListener('pointerup', (e) => { if (e.pointerType === 'touch') powerUp(); });
 
 /* ---------- Sound toggle ---------- */
 soundBtn.addEventListener('click', (e) => {
