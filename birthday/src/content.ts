@@ -11,8 +11,8 @@ export const BALLOON_WISHES = [
   'May Allah keep good people around you, always',
 ];
 
-// He was born on 4 December 2004 (month is 0-based in JS: 11 = December).
-export const BIRTH = new Date(2004, 11, 4);
+// He was born on 2 December 2004 (month is 0-based in JS: 11 = December).
+export const BIRTH = new Date(2004, 11, 2);
 
 export const LETTER = [
   `Happy birthday, ${NAME}.`,

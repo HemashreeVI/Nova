@@ -114,7 +114,7 @@ async function midnightCountdown() {
     await sleep(1000);
   }
   clock.textContent = '12:00:00 AM';
-  date.textContent = '4 December';
+  date.textContent = '2 December';
   date.classList.add('today');
   num.textContent = "IT'S 12!";
   num.classList.remove('hot', 'pop');
@@ -125,11 +125,11 @@ async function midnightCountdown() {
   await sleep(1500);
 }
 
-/* ---------- Lock until 12:00 AM on 4 Dec (add ?preview to skip) ---------- */
+/* ---------- Lock until 12:00 AM on 2 Dec (add ?preview to skip) ---------- */
 (() => {
   const today = new Date();
-  const unlockAt = new Date(today.getFullYear(), 11, 4, 0, 0, 0);
-  const lockFrom = new Date(today.getFullYear(), 10, 1); // only lock during 1 Nov – 3 Dec
+  const unlockAt = new Date(today.getFullYear(), 11, 2, 0, 0, 0);
+  const lockFrom = new Date(today.getFullYear(), 10, 1); // only lock during 1 Nov – 1 Dec
   const preview = new URLSearchParams(location.search).has('preview') || location.hash === '#preview';
   if (preview || Date.now() >= +unlockAt || Date.now() < +lockFrom) return;
   const lock = $('#lock');
@@ -362,8 +362,8 @@ BALLOON_WISHES.forEach((wish, i) => {
 
 /* ---------- Age + date-aware intro ---------- */
 const now = new Date();
-const bdayThisYear = new Date(now.getFullYear(), 11, 4);
-const bdayLastYear = new Date(now.getFullYear() - 1, 11, 4);
+const bdayThisYear = new Date(now.getFullYear(), 11, 2);
+const bdayLastYear = new Date(now.getFullYear() - 1, 11, 2);
 // Pick the birthday closest to today (so Jan opens still count as "late")
 const nearest = Math.abs(+now - +bdayThisYear) < Math.abs(+now - +bdayLastYear) ? bdayThisYear : bdayLastYear;
 const AGE = nearest.getFullYear() - BIRTH.getFullYear();
@@ -375,7 +375,7 @@ $('#lvl').textContent = `Level ${AGE} unlocked`;
 $('.scratch-big').textContent = String(AGE);
 $('#who-age').textContent = String(AGE);
 const introSub = $('#intro-sub');
-if (diffDays > 0) introSub.textContent = `It's not the 4th yet${diffDays <= 7 ? ` (${diffDays} day${diffDays > 1 ? 's' : ''} to go)` : ''}, but here's your surprise early…`;
+if (diffDays > 0) introSub.textContent = `It's not the 2nd yet${diffDays <= 7 ? ` (${diffDays} day${diffDays > 1 ? 's' : ''} to go)` : ''}, but here's your surprise early…`;
 else if (diffDays < 0) introSub.textContent = 'A little late, but the wishes are still fresh…';
 
 /* ---------- Sparkle trail ---------- */
