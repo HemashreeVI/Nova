@@ -10,6 +10,7 @@ Any file you drop into nova/skills/ is loaded automatically.
 """
 import importlib
 import inspect
+import json
 import pkgutil
 import re
 import traceback
@@ -44,6 +45,19 @@ class Tool:
 
 
 REGISTRY: dict[str, Tool] = {}
+# Extra routers, e.g. nova.mcp_client: functions that get the message and return tool names it might need.
+ROUTERS: list[Callable[[str], list[str]]] = []
+CONFIRM_PARAM = {"type": "boolean", "description": "Set true ONLY after the user explicitly confirmed this action."}
+
+
+def add_tool(name: str, description: str, func: Callable, parameters: dict, required: list,
+             dangerous: bool = False) -> Tool:
+    """Register a tool directly (used by @tool and by tools that come from MCP servers)."""
+    parameters = dict(parameters)
+    if dangerous:
+        parameters["confirmed"] = dict(CONFIRM_PARAM)
+    REGISTRY[name] = Tool(name, description, func, parameters, list(required), dangerous)
+    return REGISTRY[name]
 
 
 def tool(description: str, dangerous: bool = False, **param_docs: str):
@@ -59,17 +73,16 @@ def tool(description: str, dangerous: bool = False, **param_docs: str):
             params[name] = {"type": _TYPES.get(p.annotation, "string"), "description": param_docs.get(name, name)}
             if p.default is inspect.Parameter.empty:
                 required.append(name)
-        if dangerous:
-            params["confirmed"] = {"type": "boolean",
-                                   "description": "Set true ONLY after the user explicitly confirmed this action."}
-        REGISTRY[func.__name__] = Tool(func.__name__, description, func, params, required, dangerous)
+        add_tool(func.__name__, description, func, params, required, dangerous)
         return func
     return wrap
 
 
-def _coerce(value, json_type: str):
-    """Small local models sometimes send '5' for 5 or 'true' for True."""
+def _coerce(value, json_type):
+    """Small local models sometimes send '5' for 5, 'true' for True, or a list written as text."""
     try:
+        if json_type in ("array", "object") and isinstance(value, str):
+            return json.loads(value)
         if json_type == "integer":
             return int(float(value))
         if json_type == "number":
@@ -86,7 +99,7 @@ def call_tool(name: str, args: dict | None) -> str:
     if t is None:
         return f"Error: there is no tool called {name}."
     args = dict(args or {})
-    args = {k: _coerce(v, t.parameters[k]["type"]) for k, v in args.items() if k in t.parameters}
+    args = {k: _coerce(v, t.parameters[k].get("type")) for k, v in args.items() if k in t.parameters}
     if t.dangerous:
         if not args.pop("confirmed", False):
             return (f"CONFIRMATION NEEDED. Do not run yet. Ask the user to confirm: {name} with {args}. "
@@ -113,7 +126,7 @@ def load_skills():
 
 
 def schemas(names=None) -> list[dict]:
-    return [t.schema() for n, t in REGISTRY.items() if names is None or n in names]
+    return [t.schema() for n, t in list(REGISTRY.items()) if names is None or n in names]
 
 
 # Words that suggest a message needs a tool. Sending only the tools a message might need keeps
@@ -148,6 +161,7 @@ ROUTES = {
     "perform": ["dance", "spin", "crawl", "walk", "jump", "wave", "hug", "cheer", "move"],
     "quiet_mode": ["quiet", "shut up", "silent", "stop talking", "disturb", "focus", "turn off"],
     "activity_today": ["what did i do", "screen time", "how long", "activity", "my day"],
+    "mcp_status": ["mcp", "plugin", "plug-in", "tool server", "connected to", "what can you do"],
 }
 YES = re.compile(r"^\s*(yes|yeah|yep|ok|okay|sure|do it|go ahead|confirm|please do|haan|ha)\b", re.I)
 
@@ -158,5 +172,11 @@ def route(text: str, previous: list | None = None) -> list[str]:
     names = [name for name, words in ROUTES.items() if name in REGISTRY and any(w in lowered for w in words)]
     if previous and YES.match(text):  # "yes" after Nova asked to confirm something
         names += [n for n in previous if n not in names]
-    names += [n for n in REGISTRY if n not in ROUTES and n.split("_")[0] in lowered]  # skills you add yourself
+    names += [n for n in list(REGISTRY) if n not in ROUTES and "__" not in n  # skills you add yourself
+              and n.split("_")[0] in lowered]
+    for router in ROUTERS:  # e.g. tools from MCP servers
+        try:
+            names += [n for n in router(text) if n not in names]
+        except Exception as e:  # a broken router must never stop Nova from answering
+            print("[tools] router failed:", e)
     return names
