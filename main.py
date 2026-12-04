@@ -6,6 +6,7 @@
     python main.py --2d       use the simple 2D body
     python main.py --autostart on|off   start Nova whenever you log in (Windows)
     python main.py --shortcut on|off    Nova icon on your desktop and in the Start Menu (Windows)
+    python main.py --mcp-check          test your MCP plug-ins (data/mcp_servers.json) and list their tools
 """
 import argparse
 import os
@@ -28,7 +29,7 @@ if sys.stdout is None or sys.stderr is None:
 
 # Only one Nova at a time. Claim that right away, before the slow loading below, so double-clicking
 # the icon again while he's still waking up doesn't start (and fight with) a second Nova.
-if __name__ == "__main__" and not {"--terminal", "--shortcut", "--autostart", "-h", "--help"} & set(sys.argv):
+if __name__ == "__main__" and not {"--terminal", "--shortcut", "--autostart", "--mcp-check", "-h", "--help"} & set(sys.argv):
     from nova.launcher import claim_single_instance
     if not claim_single_instance():
         print("Nova is already running, so I asked him to come back on screen.")
@@ -57,7 +58,12 @@ def main():
     parser.add_argument("--2d", dest="flat", action="store_true", help="use the simple 2D body instead of 3D")
     parser.add_argument("--autostart", choices=["on", "off"], help="start Nova when you log in (Windows)")
     parser.add_argument("--shortcut", choices=["on", "off"], help="Nova icon on the desktop and Start Menu (Windows)")
+    parser.add_argument("--mcp-check", action="store_true", help="test your MCP plug-ins and list their tools")
     args = parser.parse_args()
+
+    if args.mcp_check:
+        mcp_check()
+        return
 
     if args.shortcut:
         from nova.launcher import set_shortcuts
@@ -85,6 +91,26 @@ def main():
         on_show(app.bring_back)
         threading.Thread(target=ensure_shortcuts_once, daemon=True, name="shortcuts").start()
         app.run_gui()
+
+
+def mcp_check():
+    """Connect to every MCP server in data/mcp_servers.json, list its tools and whether Nova asks first."""
+    from nova import mcp_client, tools
+    settings = load_settings()
+    manager = mcp_client.start(settings)
+    if not manager:
+        print(f"MCP: {mcp_client.STATUS}")
+        return
+    print("Connecting to your MCP servers...")
+    manager.wait_ready(float(manager.options["connect_timeout"]) + 5)
+    for server, state in manager.state.items():
+        print(f"\n  {server}: {state}")
+        for name in manager.tools.get(server, []):
+            t = tools.REGISTRY[name]
+            print(f"    {'ASKS FIRST' if t.dangerous else 'runs now  '}  {name}")
+    print("\nTools marked ASKS FIRST make Nova check with you before running them.")
+    print("To let one run right away, add it to that server's \"safe_tools\" in data/mcp_servers.json.")
+    mcp_client.stop()
 
 
 if __name__ == "__main__":

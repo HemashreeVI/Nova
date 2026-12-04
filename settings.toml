@@ -57,6 +57,14 @@ checkin_every_minutes = 90  # ask how you're doing
 fun_nudge_minutes = 40      # playful nudge after this long on YouTube/Instagram/games (daytime)
 late_night_hour = 23        # after this hour, gently tell you to sleep
 
+[mcp]
+# Plug-ins: connect Nova to MCP tool servers (files, GitHub, browser...). List them in data/mcp_servers.json
+# (start by copying data/mcp_servers.example.json). Test them with:  python main.py --mcp-check
+enabled = true
+call_timeout = 30           # seconds a plug-in tool may take before Nova gives up on it
+max_tools_per_message = 6   # fewer = faster, less confused replies on small models
+trust_read_only = true      # tools a server marks read-only run without asking you first
+
 [buddy]
 style = "3d"                # "3d" (real 3D robot) or "2d" (lightweight)
 size = 70                   # robot size: 50 = tiny, 70 = small, 100 = medium, 120 = large

@@ -5,7 +5,7 @@ import random
 import threading
 import time
 
-from nova import tools
+from nova import mcp_client, tools
 from nova.brain import Brain
 from nova.config import DATA_DIR
 from nova.memory import Memory
@@ -27,6 +27,7 @@ class NovaApp:
         self.memory = Memory(DATA_DIR, settings["user"]["name"], mind=self._make_mind(settings))
         tools.ctx.settings, tools.ctx.memory, tools.ctx.notify, tools.ctx.app = settings, self.memory, self.notify, self
         tools.load_skills()
+        mcp_client.start(settings)  # plug-in tool servers connect in the background
         self.brain = Brain(settings, self.memory)
         self.body = None
         self.speaker = self.listener = self.tone = None
@@ -376,6 +377,12 @@ class NovaApp:
             return f"model missing - run:  ollama pull {model}"
         return f"ok ({model})"
 
+    @staticmethod
+    def _mcp_report() -> str:
+        if mcp_client.MANAGER:
+            mcp_client.MANAGER.wait_ready(5)  # usually connected by now; slow ones keep going in the background
+        return mcp_client.summary()
+
     def startup_report(self):
         body = type(self.body).__name__ if self.body else "terminal"
         body = {"BodyElectron": "3D robot (transparent window)", "Body3D": "3D robot (basic window)",
@@ -388,6 +395,7 @@ class NovaApp:
                       + f" (mic: {self.listener.mic_name()})")
              if self.listener else "off (no microphone) - double-click Nova to type"),
             ("Pet", self.pet),
+            ("MCP", self._mcp_report()),
         ]
         print("\n  ✦ Nova is awake ✦")
         for k, v in lines:
@@ -437,6 +445,7 @@ class NovaApp:
             self.body = Buddy(self.settings)
             self._wire_body()
             self.body.run()
+        mcp_client.stop()  # close plug-in servers so none are left running
         import os
         os._exit(0)  # window closed: stop the mic, voice and tray threads too
 
@@ -455,3 +464,4 @@ class NovaApp:
                 break
             if line:
                 self.handle(line)
+        mcp_client.stop()

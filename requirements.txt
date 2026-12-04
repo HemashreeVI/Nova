@@ -15,6 +15,9 @@ pyttsx3                # offline backup voice
 pynput                       # global "talk" hotkey
 pyautogui; sys_platform != "win32"   # media keys on macOS/Linux (Windows uses built-in calls)
 
+# Plug-ins
+mcp>=2,<3              # connect Nova to MCP tool servers (see data/mcp_servers.example.json)
+
 # Optional extras - install only what you use:
 #   WhatsApp:  pip install pywhatkit
 #   Gmail:     pip install google-api-python-client google-auth-oauthlib

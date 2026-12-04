@@ -8,6 +8,7 @@ venv/
 data/*
 !data/.gitkeep
 !data/contacts.example.json
+!data/mcp_servers.example.json
 
 # full-visual build outputs (rendered videos, audio, caches)
 visuals/*/out/

@@ -101,6 +101,41 @@ def flip_coin() -> str:
 Use `@tool(..., dangerous=True)` for anything risky. Nova will then ask before running it.
 
 
+## Plug-ins: give Nova new abilities with MCP
+
+MCP (Model Context Protocol) is a standard plug for AI tools. Thousands of ready-made **MCP servers** exist
+(files, GitHub, web pages, Spotify, calendars, databases...). List one in a settings file and Nova can use
+all of its tools, with no new code.
+
+1. Copy `data/mcp_servers.example.json` to `data/mcp_servers.json`.
+2. Switch servers on with `"enabled": true`. The example includes a to-do list (on), files, web pages and GitHub.
+   The format is the same as Claude Desktop's, so you can paste setups from any MCP server's README.
+3. Check them:
+   ```bash
+   python main.py --mcp-check
+   ```
+4. Start Nova and try: *"Nova, add buy milk to my todo list"* or *"What are you plugged into?"*
+
+**Safety (guardrails).** Outside tools are someone else's code, so Nova is careful with them:
+
+| Setting (per server) | What it does |
+|---|---|
+| `"blocked_tools": ["move_file"]` | Nova never sees these tools at all |
+| `"safe_tools": ["read_*", "list_*"]` | these run right away; everything else asks *"are you sure?"* first |
+| `"ask_first": ["*delete*"]` | always ask, even if also in `safe_tools` |
+| `"keywords": ["file", "folder"]` | words that make Nova offer this server's tools |
+| `"timeout": 45` | seconds before Nova gives up on a slow tool |
+
+Tools a server marks as destructive always ask first. Nova also cuts very long results, flags results that try
+to give him orders ("ignore your instructions..."), and never freezes or crashes if a server is slow or dies
+(it reconnects by itself). Every call is logged to `data/logs/mcp.log`, with argument names only, never values.
+
+Put secrets in environment variables, not in the file: `"headers": {"Authorization": "Bearer ${GITHUB_TOKEN}"}`.
+Local servers (`"command"`) run on your PC. Remote servers (`"url"`) send what you ask them over the internet.
+
+Want to write your own MCP server? Start from `examples/mcp_todo_server.py` (about 60 lines).
+
+
 ## How Nova's memory works
 
 ```mermaid
@@ -151,13 +186,15 @@ nova/
   tray.py            tray icon (show / hide, moves, quiet, turn off)
   launcher.py        desktop + Start Menu icon, one Nova at a time
   skills/            everything Nova can do
+  mcp_client.py      plug-ins: connects to MCP servers and adds their tools (with guardrails)
+examples/            mcp_todo_server.py, a tiny MCP server to learn from
 tests/               automated tests (python -m pytest tests)
 data/                private stuff (git-ignored)
 ```
 
 <div align="center">
 
-<sub>Thinking happens on your PC. Nothing leaves it ✨</sub><br/>
+<sub>Thinking happens on your PC. Nothing leaves it, unless you plug in an online MCP server ✨</sub><br/>
 💜 Built by <a href="https://github.com/HemashreeVI">Hemashree VI</a>
 
 </div>

@@ -1,0 +1,38 @@
+{
+  "_readme": "Copy this file to data/mcp_servers.json, then run:  python main.py --mcp-check   Set \"enabled\": true to switch a server on. Keys starting with _ are notes and are ignored.",
+  "mcpServers": {
+    "todo": {
+      "_about": "The example server in this repo. Try: 'Nova, add buy milk to my todo list'.",
+      "command": "python",
+      "args": ["examples/mcp_todo_server.py"],
+      "keywords": ["todo", "to-do", "to do list"]
+    },
+    "files": {
+      "_about": "Read and search files in ONE folder you choose. Needs Node.js (Nova already uses it). Change the folder path.",
+      "enabled": false,
+      "command": "npx",
+      "args": ["-y", "@modelcontextprotocol/server-filesystem", "C:/Users/YOUR_NAME/Documents"],
+      "keywords": ["file", "folder", "document", "documents"],
+      "safe_tools": ["read_*", "list_*", "search_*", "get_*", "directory_tree"],
+      "blocked_tools": ["move_file"]
+    },
+    "web": {
+      "_about": "Read any web page. Needs uv (https://docs.astral.sh/uv/).",
+      "enabled": false,
+      "command": "uvx",
+      "args": ["mcp-server-fetch"],
+      "keywords": ["web page", "webpage", "article", "url", "http"],
+      "safe_tools": ["fetch"]
+    },
+    "github": {
+      "_about": "Your GitHub repos, issues and pull requests. Make a token at github.com/settings/tokens, then set it as the GITHUB_TOKEN environment variable (keeps it out of this file).",
+      "enabled": false,
+      "url": "https://api.githubcopilot.com/mcp/",
+      "headers": {"Authorization": "Bearer ${GITHUB_TOKEN}"},
+      "keywords": ["github", "repo", "issue", "pull request"],
+      "safe_tools": ["get_*", "list_*", "search_*"],
+      "ask_first": ["*merge*", "*delete*"],
+      "timeout": 45
+    }
+  }
+}
